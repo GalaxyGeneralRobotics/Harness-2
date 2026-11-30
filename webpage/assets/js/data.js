@@ -18,7 +18,7 @@ H2.tasks = [
 ];
 // order: egg toolbox pack mugs organize | plug key tubes | all
 H2.mainSeries = [
-  { name: "Harness² (ours)", color: "var(--c-ours)", ours: true, v: [48.9, 79.4, 50.3, 34.5, 47.3, 97.6, 95.2, 95.2, 68.6] },
+  { name: "Harness² (ours)", color: "var(--c-ours)", ours: true, v: [48.9, 79.4, 47.4, 41.1, 47.3, 97.6, 95.2, 95.2, 69.0] },
   { name: "Leaderboard best per task", color: "var(--c-best)", v: [6.0, 10.0, 30.0, 32.0, 36.0, 70.0, 32.0, 92.0, 38.5] },
   { name: "PyRUA-Lean", color: "var(--c-pyrua)", v: [6.0, 0.0, 30.0, 12.0, 4.0, 16.0, 0.0, 50.0, 14.8] },
   { name: "Auriga", color: "var(--c-auriga)", v: [0.7, 0.0, 14.7, 4.0, 19.3, 20.7, 0.0, 46.0, 13.2] },
@@ -108,7 +108,7 @@ H2.simTasks = [
   {
     id: "pack", name: "Pack (base)", task: "pack_objects_into_boxes", result: "83 / 165 (50.3%)", speed: "1× real time",
     instruction: "Pack the four objects into the box.",
-    desc: "Base layouts, frozen configuration of Tab. 2.",
+    desc: "Base layouts, earlier frozen configuration (83/165); the latest version reaches 96/165 base and 33/90 random (mean 47.4%, Tab. 2).",
     clips: [
       simClip("pack_objects_into_box_S0-L16", "s0 L16", "box on the left"),
       simClip("pack_objects_into_box_S0-L21", "s0 L21", "box on the right"),

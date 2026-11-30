@@ -448,14 +448,14 @@ th, td { padding: 10px 13px; }
       </div>
       <div class="scrollcue" id="cue">Scroll<span></span></div>
 
-      <div class="beat beat--claim" data-a="0.07" data-b="0.3"><p class="g-h">Best on <b>all 8</b> fine-grained RoboDojo tasks:<br><b>68.6%</b> vs <s>38.5%</s> for the state of the art.</p><p class="g-sub"><em>+30.1 points · 1.8×</em> the best leaderboard entry per task, in mean first-attempt success on all 1,343 official episodes. A pure VLA (π0.5) reaches 0.8%; the same VLM without our tools, 0%.</p></div>
+      <div class="beat beat--claim" data-a="0.07" data-b="0.3"><p class="g-h">Best on <b>all 8</b> fine-grained RoboDojo tasks:<br><b>69.0%</b> vs <s>38.5%</s> for the state of the art.</p><p class="g-sub"><em>+30.5 points · 1.8×</em> the best leaderboard entry per task, in mean first-attempt success on all 1,448 official episodes. A pure VLA (π0.5) reaches 0.8%; the same VLM without our tools, 0%.</p></div>
       <div class="beat beat--box" data-a="0.3" data-b="0.53"><p class="bx-k">Beats SOTA</p><b class="gp-big">1.8<i>×</i></b><p class="bx-t">the best leaderboard entry per task, on average — and best on <b>all 8</b> tasks</p></div>
       <div class="beat beat--box" data-a="0.53" data-b="0.76"><p class="bx-k">Zero-shot</p><b class="gp-big">0<small>real demos</small></b><p class="bx-t">Trained only in simulation — real-robot success <b>tracks simulation</b></p><p class="bx-f">π0.5 with 100 real demos per task: 7/30 · Harness²: <b>23/30</b></p></div>
       <div class="beat beat--box" data-a="0.76" data-b="1.01"><p class="bx-k">Fast deployment</p><b class="gp-big">≈10<i>×</i></b><p class="bx-t">faster than direct VLM control on the real robot — <b>minutes become seconds</b></p><p class="bx-f">The VLM only decides; skills act at the 25 Hz control rate.</p></div>
 
       <nav class="rail" id="rail" aria-label="Story">
         <a href="#hero" data-a="0" data-b="0.07">Harness²</a>
-        <a href="#hero" data-a="0.07" data-b="0.3">68.6% vs 38.5%</a>
+        <a href="#hero" data-a="0.07" data-b="0.3">69.0% vs 38.5%</a>
         <a href="#hero" data-a="0.3" data-b="0.53">1.8× SOTA</a>
         <a href="#hero" data-a="0.53" data-b="0.76">Zero-shot</a>
         <a href="#hero" data-a="0.76" data-b="1.01">≈10× faster</a>
@@ -492,11 +492,11 @@ th, td { padding: 10px 13px; }
           <span class="gb-v"><b>95.2</b> vs 32.0</span>
           <span class="gb-x gb-x--l"><b>3.0<i>×</i></b><small>+63.2 pts</small></span>
         </div>
-        <div class="gb-row" title="pack_objects_into_boxes: Harness² 50.3% vs best leaderboard entry 30.0% (PyRUA-Lean)">
+        <div class="gb-row" title="pack_objects_into_boxes: Harness² 47.4% vs best leaderboard entry 30.0% (PyRUA-Lean); latest version, mean of base and random layouts">
           <span class="gb-n">Pack</span>
-          <span class="gb-t"><i class="gb-best" style="width:30.0%"></i><i class="gb-ours" style="width:50.3%"></i></span>
-          <span class="gb-v"><b>50.3</b> vs 30.0</span>
-          <span class="gb-x gb-x--m"><b>1.7<i>×</i></b><small>+20.3 pts</small></span>
+          <span class="gb-t"><i class="gb-best" style="width:30.0%"></i><i class="gb-ours" style="width:47.4%"></i></span>
+          <span class="gb-v"><b>47.4</b> vs 30.0</span>
+          <span class="gb-x gb-x--m"><b>1.6<i>×</i></b><small>+17.4 pts</small></span>
         </div>
         <div class="gb-row" title="plug_in_charger: Harness² 97.6% vs best leaderboard entry 70.0% (GO-3 Nano)">
           <span class="gb-n">Plug</span>
@@ -510,20 +510,20 @@ th, td { padding: 10px 13px; }
           <span class="gb-v"><b>47.3</b> vs 36.0</span>
           <span class="gb-x gb-x--m"><b>1.3<i>×</i></b><small>+11.3 pts</small></span>
         </div>
+        <div class="gb-row" title="hang_mugs: Harness² 41.1% vs best leaderboard entry 32.0% (VPP2); latest version, mean of base and random layouts">
+          <span class="gb-n">Mugs</span>
+          <span class="gb-t"><i class="gb-best" style="width:32.0%"></i><i class="gb-ours" style="width:41.1%"></i></span>
+          <span class="gb-v"><b>41.1</b> vs 32.0</span>
+          <span class="gb-x gb-x--m"><b>1.3<i>×</i></b><small>+9.1 pts</small></span>
+        </div>
         <div class="gb-row" title="insert_tubes: Harness² 95.2% vs best leaderboard entry 92.0% (GO-3 Nano)">
           <span class="gb-n">Tubes</span>
           <span class="gb-t"><i class="gb-best" style="width:92.0%"></i><i class="gb-ours" style="width:95.2%"></i></span>
           <span class="gb-v"><b>95.2</b> vs 92.0</span>
           <span class="gb-x gb-x--m"><b>1.0<i>×</i></b><small>+3.2 pts</small></span>
         </div>
-        <div class="gb-row" title="hang_mugs: Harness² 34.5% vs best leaderboard entry 32.0% (VPP2)">
-          <span class="gb-n">Mugs</span>
-          <span class="gb-t"><i class="gb-best" style="width:32.0%"></i><i class="gb-ours" style="width:34.5%"></i></span>
-          <span class="gb-v"><b>34.5</b> vs 32.0</span>
-          <span class="gb-x gb-x--m"><b>1.1<i>×</i></b><small>+2.5 pts</small></span>
-        </div>
-          <div class="gb-sum"><span>Hardest five: <b>52.1%</b> vs 22.8% · <em>2.3×</em></span><span>Insertion: <b>96.0%</b> vs 64.7% · <em>1.5×</em></span><span>All eight: <b>68.6%</b> vs 38.5% · <em>1.8×</em></span></div>
-          <p class="gb-foot">First-attempt success (%) on all official layouts. Pack and Mugs: the leaderboard averages base and random layouts, ours is base only.</p>
+          <div class="gb-sum"><span>Hardest five: <b>52.8%</b> vs 22.8% · <em>2.3×</em></span><span>Insertion: <b>96.0%</b> vs 64.7% · <em>1.5×</em></span><span>All eight: <b>69.0%</b> vs 38.5% · <em>1.8×</em></span></div>
+          <p class="gb-foot">First-attempt success (%) on all official layouts. Pack and Mugs: latest versions, mean of base and random layouts as on the leaderboard.</p>
         </div>
         <div class="g-vids">
           <figure class="gv"><video muted loop playsinline preload="none" data-lazy="hd/sim/egg_01_basket-left_eggs-square_s2L9.mp4" poster="webpage/assets/poster/sim_egg_01_basket-left_eggs-square_s2L9.jpg"></video><figcaption><b>fill_egg_holder</b> · 48.9% vs 6.0% · <em>8.2×</em></figcaption></figure>
@@ -566,7 +566,7 @@ th, td { padding: 10px 13px; }
           <figcaption class="bc-cap">Seed-1 success of each frozen version vs. hours since the start (hover a point).</figcaption>
         </figure>
         <div class="g-kpis">
-          <a class="kpi" href="#results"><b>0% → 68.6%</b><span>the same VLM without vs. with the tools the agent built</span></a>
+          <a class="kpi" href="#results"><b>0% → 69.0%</b><span>the same VLM without vs. with the tools the agent built</span></a>
           <a class="kpi" href="#tools"><b>0.5 mm</b><span>median localization error, vs. 2.1–7.0 mm for SAM3-based perception</span></a>
         </div>
       </div>
@@ -632,7 +632,7 @@ th, td { padding: 10px 13px; }
     <header class="sh">
       <div class="kicker">01 · RoboDojo benchmark</div>
       <h2>Best on every task</h2>
-      <p class="lead">68.6% vs 38.5% for the best leaderboard entry per task — every official layout, first attempt.</p>
+      <p class="lead">69.0% vs 38.5% for the best leaderboard entry per task — every official layout, first attempt.</p>
     </header>
     <div id="main-chart" class="chart card-pad"></div>
     <div class="table-wrap reveal">
@@ -647,11 +647,11 @@ th, td { padding: 10px 13px; }
           <tr><td>Auriga</td><td>0.7</td><td>0.0</td><td>14.7</td><td>4.0</td><td>19.3</td><td class="avg">7.7</td><td>20.7</td><td>0.0</td><td>46.0</td><td class="avg">22.2</td><td class="avg">13.2</td></tr>
           <tr><td>PyRUA-Lean</td><td>6.0</td><td>0.0</td><td>30.0</td><td>12.0</td><td>4.0</td><td class="avg">10.4</td><td>16.0</td><td>0.0</td><td>50.0</td><td class="avg">22.0</td><td class="avg">14.8</td></tr>
           <tr><td>π0.5</td><td>0.0</td><td>0.0</td><td>2.7</td><td>0.0</td><td>0.0</td><td class="avg">0.5</td><td>0.0</td><td>0.0</td><td>3.3</td><td class="avg">1.1</td><td class="avg">0.8</td></tr>
-          <tr class="ours"><td>Harness² (ours)</td><td>48.9</td><td>79.4</td><td>50.3</td><td>34.5</td><td>47.3</td><td class="avg">52.1</td><td>97.6</td><td>95.2</td><td>95.2</td><td class="avg">96.0</td><td class="avg">68.6</td></tr>
+          <tr class="ours"><td>Harness² (ours)</td><td>48.9</td><td>79.4</td><td>47.4</td><td>41.1</td><td>47.3</td><td class="avg">52.8</td><td>97.6</td><td>95.2</td><td>95.2</td><td class="avg">96.0</td><td class="avg">69.0</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="table-cap"><b>Tab. 2.</b> First-attempt success (%), 165 episodes per task (188 for Egg). Baselines: RoboDojo leaderboard, 2 Nov 2026; Auriga from its report. Astra direct control is the same VLM with only the base tools. For Pack and Mugs the leaderboard averages base and random layouts; ours is base only.</p>
+    <p class="table-cap"><b>Tab. 2.</b> First-attempt success (%), 165 episodes per task (188 for Egg; Pack: 165 base and 90 random; Mugs: 90 and 90). Baselines: RoboDojo leaderboard, 2 Nov 2026; Auriga from its report. Astra direct control is the same VLM with only the base tools. For Pack and Mugs: latest versions, mean of base and random layouts, as on the leaderboard.</p>
 
     <div class="more-list">
       <details class="more" id="per-seed"><summary><span class="mt">Per-seed results</span><span class="md">First-attempt success of Harness² on each of the three official seeds, for all eight tasks.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
@@ -661,6 +661,8 @@ th, td { padding: 10px 13px; }
             <tbody>
               <tr><td><code>fill_egg_holder</code></td><td>31/64</td><td>34/63</td><td>27/61</td><td>92/188 (48.9)</td></tr>
               <tr><td><code>store_tools_in_toolbox</code></td><td>42/55</td><td>48/55</td><td>41/55</td><td>131/165 (79.4)</td></tr>
+              <tr><td><code>pack_objects_into_boxes</code> (latest version)</td><td>31/55</td><td>30/55</td><td>35/55</td><td>96/165 (58.2)</td></tr>
+              <tr><td><code>pack_objects_into_boxes_random</code> (latest version)</td><td>11/30</td><td>10/30</td><td>12/30</td><td>33/90 (36.7)</td></tr>
               <tr><td><code>hang_mugs</code> (latest version)</td><td>20/30</td><td>13/30</td><td>16/30</td><td>49/90 (54.4)</td></tr>
               <tr><td><code>hang_mugs_random</code> (latest version)</td><td>6/30</td><td>8/30</td><td>11/30</td><td>25/90 (27.8)</td></tr>
               <tr><td><code>organize_table</code></td><td>26/55</td><td>25/55</td><td>27/55</td><td>78/165 (47.3)</td></tr>
@@ -670,7 +672,7 @@ th, td { padding: 10px 13px; }
             </tbody>
           </table>
         </div>
-        <p class="table-cap"><b>Per seed.</b> <code>hang_mugs</code> rows: latest version, 30 layouts per seed (Tab. 2 reports 57/165). Egg: 7 of 195 layouts with a broken initial scene are discarded, as in the official evaluation.</p>
+        <p class="table-cap"><b>Per seed.</b> <code>pack_objects_into_boxes</code> and <code>hang_mugs</code> rows: latest versions, base and random layouts given separately; their means are the entries of Tab. 2 (47.4 and 41.1). Egg: 7 of 195 layouts with a broken initial scene are discarded, as in the official evaluation.</p>
       </div></details>
       <details class="more" id="pack-random"><summary><span class="mt">Random layouts of <code>pack_objects_into_boxes</code></span><span class="md">Unseen objects: 36.7% vs 20.0% for the best entry (base: 58.2% vs 40.0%).</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
         <div class="prose"><p>Random layouts use object models never seen in base layouts; all official base and random layouts are evaluated (3 × 55 and 3 × 30), from RGB and proprioception only.</p></div>
