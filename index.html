@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness² · Building Robotic Harness by VLM Harness for Fine-Grained Manipulation</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="webpage/assets/css/site.css">
+<style>
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 6px 0 40px; }
+.kpi { display: flex; flex-direction: column; gap: 7px; padding: 20px 22px 18px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: inherit; text-decoration: none; transition: transform .25s, border-color .25s; }
+.kpi:hover { transform: translateY(-2px); border-color: rgba(242, 168, 30, .5); }
+.kpi b { font: 700 46px/1 var(--display); letter-spacing: -.03em; color: var(--c-ours); }
+.kpi span { font-size: 15.5px; line-height: 1.45; color: var(--ink); }
+.kpi em { font-style: normal; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
+@media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .kpis { grid-template-columns: 1fr; } .kpi b { font-size: 38px; } }
+
+/* ---- wide layout, larger figures ---- */
+:root { --wide: 1280px; --col: 940px; }
+.outline { display: none !important; }
+@media (min-width: 1240px) and (max-width: 1600px) { .band .wrap { margin-left: auto; margin-right: auto; } }
+figure.wide, .big-fig { max-width: none; }
+.big-fig { margin-top: 36px; }
+.fig-mid .figure-frame { max-width: 1000px; }
+.kind p { font-size: 16.5px; }
+.kind b { font-size: 20px; }
+.chain__detail { font-size: 17px; }
+.probe-row { font-size: 17px; grid-template-columns: 340px 1fr 70px; }
+.loop { grid-template-columns: 360px minmax(0, 1fr); }
+.loop__text p { font-size: 18px; }
+.cause { font-size: 15.5px; }
+.note-call { font-size: 17px; }
+.eq { font-size: 22px; }
+.hbar { font-size: 16px; }
+.rb-h { font-size: 15px; }
+.rb-t code { font-size: 14.5px; }
+.rb-v { font-size: 15px; }
+
+/* ---- larger type for the reviewer version ---- */
+:root { --col: 940px; --wide: 1280px; }
+body { font-size: 19px; line-height: 1.62; }
+.lead { font-size: clamp(19px, 1.6vw, 23px); }
+.kicker { font-size: 13.5px; }
+h3 { font-size: clamp(27px, 2.6vw, 34px); }
+h4 { font-size: 13.5px; }
+table { font-size: 16px; }
+th, td { padding: 10px 13px; }
+.table-cap, figcaption, .gallery__desc { font-size: 16px; }
+.more .mt { font-size: 21px; }
+.more .md { font-size: 16.5px; }
+.card { font-size: 17px; }
+.card .big { font-size: 30px; }
+.pill { font-size: 15.5px; padding: 8px 17px; }
+.pill-group__label { font-size: 12.5px; }
+.player__title { font-size: 17px; }
+.player__note { font-size: 14px; }
+.badge { font-size: 12.5px; }
+.thumb span { font-size: 12.5px; }
+.outline a { font-size: 14.5px; }
+.outline a[data-level="2"] { font-size: 13.5px; }
+.hint { font-size: 15.5px; }
+.flow b { font-size: 19px; }
+.flow .fd { font-size: 15.5px; }
+.prose.small, .small { font-size: 17px; }
+
+/* ---- first screen: results at a glance ---- */
+.glance { position: relative; background: var(--night); color: var(--snow); overflow: hidden; }
+.g-bg { position: absolute; inset: 0 0 auto 0; height: 100vh; z-index: 0; }
+.g-bg video { width: 100%; height: 100%; object-fit: cover; opacity: .34; filter: saturate(.8); }
+.g-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,11,16,.35) 0, rgba(8,11,16,.75) 60%, var(--night) 100%); }
+.g-in { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 110px 28px 90px; }
+.g-top { text-align: center; }
+.g-top .wordmark { margin-top: 18px; font-size: clamp(64px, 10vw, 140px); }
+.g-tag { margin: 10px 0 0; font: 500 clamp(19px, 2vw, 26px)/1.35 var(--display); color: rgba(238,241,245,.82); }
+.g-claim { text-align: center; margin: 46px auto 0; max-width: 1080px; }
+.g-h { margin: 0; font: 700 clamp(32px, 4.3vw, 58px)/1.12 var(--display); letter-spacing: -.03em; }
+.g-h b { color: var(--accent); }
+.g-h s { text-decoration: none; color: rgba(238,241,245,.55); }
+.g-sub { margin: 18px auto 0; max-width: 900px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.55; color: rgba(238,241,245,.78); }
+.g-sub em, .gb-sum em { font-style: normal; color: var(--accent); font-weight: 700; }
+.g-pillars { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin: 44px 0 0; }
+.gp { display: flex; flex-direction: column; gap: 10px; padding: 24px 24px 20px; border-radius: 22px; border: 1px solid rgba(242,168,30,.4); background: linear-gradient(180deg, rgba(242,168,30,.13), rgba(242,168,30,.03) 60%); text-decoration: none; color: inherit; transition: transform .25s, border-color .25s; }
+.gp:hover { transform: translateY(-3px); border-color: var(--accent); }
+.gp-k { font: 600 14px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.gp-big { font: 800 clamp(64px, 6.6vw, 96px)/.95 var(--display); letter-spacing: -.04em; color: var(--snow); text-shadow: 0 0 40px rgba(242,168,30,.35); }
+.gp-big i { font-style: normal; color: var(--accent); margin-left: .02em; }
+.gp-big small { margin-left: 12px; font: 700 26px var(--display); letter-spacing: -.01em; color: var(--accent); }
+.gp-t { font-size: 18px; line-height: 1.4; color: rgba(238,241,245,.85); }
+.gp-t b { color: var(--accent); }
+.gp-f { margin-top: auto; font-size: 14.5px; line-height: 1.45; color: rgba(238,241,245,.65); }
+.gp-f b { color: var(--accent); }
+.gp-chips { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 4px; }
+.gp-chips span { display: flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(8,11,16,.55); font-size: 15px; color: rgba(238,241,245,.8); }
+.gp-chips b { font: 800 26px var(--display); color: var(--accent); letter-spacing: -.02em; }
+.gs, .gq { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: 12px; background: rgba(8,11,16,.55); }
+.gs-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: rgba(238,241,245,.65); }
+.gs-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.gs-leg i.s { background: #7f9cc4; } .gs-leg i.r, .gs-leg i.o { background: var(--accent); } .gs-leg i.d { background: #5b6270; }
+.gs-row { display: grid; grid-template-columns: 40px minmax(0,1fr) 118px; align-items: center; gap: 8px; }
+.gs-n, .gq-n { font: 600 14.5px var(--display); }
+.gs-bars, .gq-bars { display: flex; flex-direction: column; gap: 3px; }
+.gs-bars i, .gq-bars i { display: block; height: 8px; border-radius: 4px; }
+.gs-bars i.s { background: #7f9cc4; } .gs-bars i.r { background: var(--accent); }
+.gs-v { font: 500 14px var(--mono); color: rgba(238,241,245,.75); text-align: right; white-space: nowrap; }
+.gs-v b { color: #a9c0e0; } .gs-v b.r { color: var(--accent); font-size: 16px; }
+.gq-row { display: grid; grid-template-columns: 40px minmax(0,1fr) 70px; align-items: center; gap: 8px; }
+.gq-bars i.o { background: var(--accent); min-width: 5px; } .gq-bars i.d { background: #5b6270; }
+.gq-bars small { font: 500 13px var(--mono); color: rgba(238,241,245,.7); }
+.gq-bars small b { color: var(--accent); }
+.gq-x { justify-self: end; font: 800 26px var(--display); color: var(--accent); }
+.gq-x i, .gb-x i { font-style: normal; }
+.g-block { margin-top: 72px; }
+.g-bh { margin-bottom: 20px; }
+.g-k { display: block; font: 500 13.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.g-bh h2 { margin: 0; font: 700 clamp(26px, 2.8vw, 38px)/1.15 var(--display); letter-spacing: -.025em; }
+.g-sim { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.gb { padding: 20px 22px 18px; border-radius: 18px; border: 1px solid rgba(238,241,245,.12); background: rgba(255,255,255,.04); }
+.gb-leg { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14.5px; color: rgba(238,241,245,.75); margin-bottom: 10px; }
+.gb-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.gb-leg i.o { background: var(--accent); } .gb-leg i.b { background: #6b7380; }
+.gb-leg-g { margin-left: auto; font-family: var(--mono); }
+.gb-row { display: grid; grid-template-columns: 172px minmax(0,1fr) 128px 104px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(238,241,245,.07); }
+.gb-n { font: 650 18px/1.1 var(--display); }
+.gb-n small { display: block; margin-top: 3px; font: 400 11.5px var(--mono); color: rgba(238,241,245,.5); overflow-wrap: anywhere; }
+.gb-t { position: relative; height: 26px; border-radius: 6px; background: rgba(238,241,245,.06); }
+.gb-t i { position: absolute; left: 0; border-radius: 6px; }
+.gb-ours { top: 0; height: 26px; background: linear-gradient(90deg, #e27b1f, var(--accent)); }
+.gb-best { top: 0; height: 26px; background: #6b7380; z-index: 1; border-right: 3px solid #fff; border-radius: 6px 0 0 6px; }
+.gb-v { font: 500 15.5px var(--mono); color: rgba(238,241,245,.7); text-align: right; white-space: nowrap; }
+.gb-v b { font-size: 18px; color: var(--snow); }
+.gb-x { justify-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 12px; line-height: 1; }
+.gb-x b { font: 800 22px/1 var(--display); letter-spacing: -.02em; }
+.gb-x small { margin-top: 3px; font: 500 12px var(--mono); opacity: .8; }
+.gb-x--xl { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 24px rgba(242,168,30,.45); }
+.gb-x--xl b { font-size: 34px; }
+.gb-x--l { background: var(--accent); color: var(--accent-ink); }
+.gb-x--l b { font-size: 28px; }
+.gb-x--m { border: 1.5px solid rgba(242,168,30,.55); color: var(--accent); }
+.gb-x--m small { color: rgba(238,241,245,.75); }
+.gb-sum { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(238,241,245,.12); font-size: 16px; }
+.gb-sum b { color: var(--snow); }
+.gb-foot { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: rgba(238,241,245,.58); }
+.g-vids { display: flex; flex-direction: column; gap: 12px; }
+.gv { margin: 0; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid rgba(238,241,245,.1); }
+.gv video { width: 100%; aspect-ratio: 4 / 1; object-fit: cover; }
+.gv figcaption { margin: 0; max-width: none; padding: 7px 12px; font-size: 14.5px; line-height: 1.4; color: rgba(238,241,245,.78); background: rgba(14,19,27,.9); }
+.gv figcaption b { color: var(--snow); font-weight: 600; }
+.gv figcaption b.o, .gv figcaption em { color: var(--accent); font-style: normal; font-weight: 700; }
+.gv--pi { opacity: .9; }
+.g-real { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.gr { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; border: 1px solid rgba(238,241,245,.12); background: rgba(255,255,255,.04); }
+.gr-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.gr-h code { font-size: 15px; color: var(--snow); }
+.gr-h span { font: 500 17px var(--mono); color: rgba(238,241,245,.65); }
+.gr-h span b { font: 800 30px var(--display); color: var(--accent); }
+.gr-sim { margin-top: -4px; font: 500 14.5px var(--mono); color: rgba(238,241,245,.7); }
+.gr-sim b { color: #a9c0e0; font-size: 16px; } .gr-sim b.o { color: var(--accent); }
+.gr-note { margin: 2px 0 0; font-size: 15.5px; line-height: 1.45; color: rgba(238,241,245,.8); }
+.gr-note b { color: var(--accent); }
+.g-kpis { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.g-kpis .kpi { background: rgba(255,255,255,.04); border-color: rgba(238,241,245,.12); }
+.g-kpis .kpi span { color: var(--snow); }
+.g-kpis .kpi em { color: rgba(238,241,245,.62); }
+.g-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 40px; }
+.glance .btn { opacity: 1; transform: none; }
+.outline.in-glance { opacity: 0 !important; pointer-events: none !important; }
+@media (max-width: 1000px) {
+  .g-sim { grid-template-columns: 1fr; }
+  .g-real { grid-template-columns: 1fr; }
+  .g-pillars { grid-template-columns: 1fr; }
+  .g-kpis { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .g-in { padding: 90px 16px 70px; }
+  .gb-row { grid-template-columns: 74px minmax(0,1fr) 84px; }
+  .gb-v { display: none; }
+  .gb-n small { display: none; }
+  .gb-leg-g { margin-left: 0; }
+}
+
+/* ---- 11-28b: larger first-screen type, fewer fragments ---- */
+.gp-k { font: 800 clamp(28px, 2.6vw, 38px)/1.1 var(--display); letter-spacing: -.02em; text-transform: none; color: var(--accent); }
+.gb-row { grid-template-columns: 120px minmax(0,1fr) 128px 104px; }
+.gb-n { font-size: 20px; }
+.gb-sum { font-size: 18px; }
+.gb-foot { font-size: 16px; line-height: 1.55; color: rgba(238,241,245,.72); }
+.g-k { font-size: 15px; }
+.g-bh h2 { font-size: clamp(30px, 3.4vw, 46px); }
+.g-bh h2 .hl { color: var(--accent); }
+.g-bh h2 code { font-size: .85em; background: none; color: var(--snow); padding: 0; }
+.g-lead { margin: 14px 0 0; max-width: 1060px; font-size: 18.5px; line-height: 1.6; color: rgba(238,241,245,.8); }
+.gv figcaption { font-size: 15.5px; }
+.gr-h { flex-direction: column; align-items: flex-start; gap: 4px; }
+.gr-h code { font-size: 17px; }
+.gr-h span { font-size: 17px; } .gr-h span b { font-size: 34px; }
+.gr-sim { font-size: 16px; }
+.gr-note { font-size: 17px; line-height: 1.5; }
+.g-build { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+.g-build .g-kpis { grid-template-columns: 1fr; }
+.g-build .kpi span { font-size: 17px; line-height: 1.55; }
+.g-build .kpi span b { font: 650 inherit/inherit var(--body); font-size: inherit; letter-spacing: normal; color: var(--snow); }
+.g-build .kpi > b { font-size: 50px; }
+.bc-fig { margin: 0; }
+.bc { width: 100%; height: auto; display: block; }
+.bc text { font-family: var(--mono); }
+.bc-grid { stroke: rgba(238,241,245,.09); stroke-width: 1; }
+.bc-ax { fill: rgba(238,241,245,.6); font-size: 13px; }
+.bc-base { stroke: #8a93a3; stroke-width: 2; stroke-dasharray: 6 5; }
+.bc-bl { fill: rgba(238,241,245,.72); font-size: 13.5px; }
+.bc-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.bc-start { fill: var(--night); stroke: var(--accent); stroke-width: 2; }
+.bc-dot { fill: var(--accent); stroke: var(--night); stroke-width: 2; }
+.bc-key { fill: var(--snow); stroke: var(--accent); stroke-width: 3; }
+.bc-pt { cursor: default; }
+.bc-pt:hover .bc-dot, .bc-pt:hover .bc-key { stroke: var(--snow); }
+.bc-lab { fill: var(--snow); font-size: 14px; font-weight: 600; }
+.bc-lab--k { fill: var(--accent); font-size: 16px; font-weight: 700; }
+.bc-cap { margin: 10px 0 0; max-width: none; font-size: 15.5px; line-height: 1.55; color: rgba(238,241,245,.75); }
+.bc-cap b { color: var(--accent); }
+.bc-cap code { color: var(--snow); background: none; padding: 0; }
+@media (max-width: 1000px) { .g-build { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .gb-row { grid-template-columns: 74px minmax(0,1fr) 84px; } }
+
+/* inner harness: stage chain with video */
+.chainv { max-width: var(--wide); margin: 26px 0; }
+.chainv .stage__id { font-size: 12.5px; }
+.chainv .stage__name { font-size: 16px; }
+.chainv .tag { font-size: 12.5px; padding: 2px 8px; }
+.chainv-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; margin-top: 14px; align-items: start; }
+.chainv-vid { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
+.chainv-vid video { display: block; width: 100%; height: auto; }
+.chainv-bar { display: flex; gap: 3px; padding: 6px; background: #0e131b; }
+.chainv-bar i { position: relative; flex: 1 1 0; height: 6px; border-radius: 3px; background: rgba(238,241,245,.16); overflow: hidden; cursor: pointer; }
+.chainv-bar i.on { background: rgba(242,168,30,.3); }
+.chainv-bar i b { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); }
+.chainv-cap { padding: 8px 12px 10px; background: #0e131b; color: rgba(238,241,245,.8); font-size: 15px; line-height: 1.45; }
+.chainv-cap b { color: var(--snow); }
+.chainv .chain__detail { margin-top: 0; font-size: 17px; line-height: 1.6; }
+.chainv-note { margin-top: 12px; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); }
+@media (max-width: 900px) { .chainv-body { grid-template-columns: 1fr; } }
+
+/* outer loop: ring rotated by SVG (CSS transform-origin drifted off the nodes) */
+.loop__ring { animation: none !important; transform-origin: 0 0 !important; transform-box: view-box; }
+.loop__back { font-size: 14px; }
+.loop__n { font-size: 13px; }
+
+/* builds section: light version of the insert_key curve */
+.bcl-fig { margin: 8px 0 30px; padding: 20px 22px 16px; border: 1px solid var(--rule); border-radius: 18px; background: var(--card); max-width: 1000px; }
+.bcl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 6px; }
+.bcl-head b { font: 650 20px var(--display); color: var(--ink); }
+.bcl-head span { font-size: 15.5px; color: var(--ink-3); }
+.bc--light .bc-grid { stroke: var(--rule); }
+.bc--light .bc-ax { fill: var(--ink-3); }
+.bc--light .bc-base { stroke: #8a93a3; }
+.bc--light .bc-bl { fill: var(--ink-3); }
+.bc--light .bc-line { stroke: #d9860b; }
+.bc--light .bc-dot { fill: #d9860b; stroke: var(--card-solid, #fff); }
+.bc--light .bc-key { fill: #fff; stroke: #d9860b; }
+.bc--light .bc-start { fill: #fff; stroke: #d9860b; }
+.bc--light .bc-lab { fill: var(--ink); }
+.bc--light .bc-lab--k { fill: #c0730a; }
+.bcl-cap { margin: 12px 0 0; max-width: none; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); }
+
+/* ---- cover: scroll story with four large pages ---- */
+.hero--big { height: 560vh; }
+.hero--big .hud, .hero--big .layer { --gx: max(28px, calc((100vw - 1400px) / 2 + 28px)); --bw: min(500px, 36vw); }
+.hero--big .beat { top: 50%; bottom: auto; transform: translateY(calc(-50% + 18px)); }
+.hero--big .beat.on { transform: translateY(-50%); }
+.hero--big .beat .k { font-size: 14px; }
+.hero--big .beat .bh { font-size: clamp(34px, 3.6vw, 56px); line-height: 1.08; }
+.hero--big .beat .bh b, .hero--big .beat p b { color: var(--accent); }
+.hero--big .beat .bh s { text-decoration: none; color: rgba(238,241,245,.55); }
+.hero--big .beat p:not(.bh) { font-size: clamp(17px, 1.35vw, 20px); }
+.hero--big .beat p em { font-style: normal; color: var(--accent); font-weight: 700; }
+.hero--big .stage-box { left: calc(var(--gx) + var(--bw) + 56px); right: var(--gx); max-width: 860px; }
+.hero--big .panel { padding: clamp(22px, 2.4vw, 36px); border-radius: 24px; }
+.hero--big .rail { top: auto; bottom: 26px; right: auto; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 26px; align-items: center; font-size: 13.5px; white-space: nowrap; }
+.hero--big .rail a { flex-direction: column-reverse; gap: 8px; }
+.hero--big .rail a::after { width: 26px; height: 2px; }
+.hero--big .rail a.on::after { width: 44px; }
+/* page 1: success bars */
+.hero--big .seg button { font-size: 14.5px; padding: 8px 18px; }
+.hero--big .srb { grid-template-columns: minmax(160px, 250px) minmax(0, 1fr) 104px; gap: 20px; padding: 16px 0; }
+.hero--big .srb-n { font-size: 19px; }
+.hero--big .srb-n em { font-size: 15px; }
+.hero--big .srb-t { height: 28px; border-radius: 9px; }
+.hero--big .srb-t i { border-radius: 9px; }
+.hero--big .srb b { font-size: 34px; }
+.hero--big .srb.ours b { font-size: 54px; }
+.hero--big .sr-foot { font-size: 13px; margin-top: 14px; }
+.hero--big .endbars-h { font-size: 14.5px; }
+.hero--big .eb { grid-template-columns: 120px 1fr 64px; font-size: 16px; padding: 7px 0; }
+.hero--big .eb-bars i { height: 11px; } .hero--big .eb-bars i.b { height: 7px; }
+.hero--big .eb-v { font-size: 15px; } .hero--big .eb-v small { font-size: 12.5px; }
+/* pages 2-4: big number + the box visual */
+.hx { display: flex; flex-direction: column; gap: 18px; }
+.hx-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; }
+.hx-big .gp-big { font-size: clamp(84px, 9vw, 140px); line-height: .92; }
+.hx-big .gp-big small { font-size: clamp(24px, 2.4vw, 34px); }
+.hx-big > span { font-size: clamp(17px, 1.4vw, 21px); color: rgba(238,241,245,.8); }
+.hx-foot { font: 500 13px var(--mono); color: rgba(238,241,245,.5); }
+.hero--big .gp-chips { gap: 12px; margin: 0; }
+.hero--big .gp-chips span { flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 20px; border-radius: 16px; font-size: 18px; }
+.hero--big .gp-chips b { font-size: clamp(40px, 4.2vw, 64px); line-height: 1; }
+.hero--big .gs { gap: 16px; padding: 20px 22px; border-radius: 16px; }
+.hero--big .gs-leg { font-size: 15px; gap: 6px 18px; }
+.hero--big .gs-leg i { width: 13px; height: 13px; }
+.hero--big .gs-row { grid-template-columns: 64px minmax(0,1fr) 160px; gap: 14px; }
+.hero--big .gs-n { font-size: 19px; }
+.hero--big .gs-bars { gap: 5px; } .hero--big .gs-bars i { height: 14px; border-radius: 7px; }
+.hero--big .gs-v { font-size: 17px; } .hero--big .gs-v b.r { font-size: 24px; }
+.hero--big .vs { padding: 18px 24px; gap: 24px; }
+.hero--big .vs b { font-size: 60px; } .hero--big .vs .dim b { font-size: 44px; }
+.hero--big .vs span { font-size: 16px; }
+.hero--big .race .hx-big { margin-bottom: 14px; }
+.hero--big .race-h { font-size: 15px; }
+.hero--big .rc { grid-template-columns: 200px minmax(0,1fr) 104px; gap: 18px 34px; padding: 18px 0; }
+.hero--big .rc-n { display: flex; flex-direction: column; gap: 4px; }
+.hero--big .rc-n code { font-size: 15.5px; }
+.hero--big .rc-n small { font: 500 14px var(--mono); color: rgba(238,241,245,.6); }
+.hero--big .rc-n small em { font-style: normal; font-weight: 700; color: var(--accent); }
+.hero--big .rc-t i { height: 20px; border-radius: 6px; } .hero--big .rc-t i.d { height: 13px; }
+.hero--big .rc-t i.done::after { font-size: 15px; right: -22px; top: -1px; }
+.hero--big .rc b { font-size: 44px; }
+.hero--big .race-clock { font-size: 14px; } .hero--big .race-clock span { font-size: 19px; }
+@media (max-width: 980px) {
+  .hero--big .stage-box { left: 16px; right: 16px; top: 64px; max-width: none; }
+  .hero--big .beat { top: auto; bottom: 7vh; left: 18px; right: 18px; width: auto; transform: translateY(18px); }
+  .hero--big .beat.on { transform: none; }
+  .hero--big .beat .bh { font-size: clamp(24px, 6.4vw, 36px); }
+  .hero--big .beat p:not(.bh) { font-size: 14.5px; }
+  .hero--big .rail { display: none; }
+  .hero--big .panel { padding: 16px; border-radius: 18px; }
+  .hero--big .srb { grid-template-columns: 116px minmax(0,1fr) 56px; gap: 10px; padding: 8px 0; }
+  .hero--big .srb-n { font-size: 14px; } .hero--big .srb-n em { font-size: 12px; }
+  .hero--big .srb-t { height: 18px; }
+  .hero--big .srb b { font-size: 20px; } .hero--big .srb.ours b { font-size: 28px; }
+  .hero--big .eb { grid-template-columns: 82px 1fr 44px; font-size: 12.5px; padding: 3px 0; }
+  .hx { gap: 12px; }
+  .hx-big .gp-big { font-size: 64px; }
+  .hx-big > span { font-size: 15px; }
+  .hero--big .gp-chips span { padding: 10px 12px; font-size: 14px; }
+  .hero--big .gp-chips b { font-size: 32px; }
+  .hero--big .gs { padding: 12px; gap: 10px; }
+  .hero--big .gs-row { grid-template-columns: 44px minmax(0,1fr) 112px; gap: 8px; }
+  .hero--big .gs-n { font-size: 15px; } .hero--big .gs-v { font-size: 13px; } .hero--big .gs-v b.r { font-size: 16px; }
+  .hero--big .vs { padding: 10px 14px; gap: 12px; }
+  .hero--big .vs b { font-size: 32px; } .hero--big .vs .dim b { font-size: 24px; } .hero--big .vs span { font-size: 12px; }
+  .hero--big .rc { grid-template-columns: 1fr 60px; gap: 6px 10px; padding: 8px 0; }
+  .hero--big .rc-t { grid-column: 1 / -1; grid-row: 2; }
+  .hero--big .rc b { font-size: 24px; }
+  .hero--big .rc-t i { height: 12px; } .hero--big .rc-t i.d { height: 8px; }
+}
+@media (max-width: 980px) and (max-height: 760px) { .hero--big .beat p:not(.bh) { display: none; } }
+
+/* page 1: the cover claim, centred, text only */
+.hero--big .beat--claim { left: var(--gx); right: var(--gx); width: auto; max-width: 1240px; margin: 0 auto; text-align: center; }
+.hero--big .beat--claim::before { inset: -120px -60px; background: radial-gradient(60% 60% at 50% 50%, rgba(8,11,16,.85), rgba(8,11,16,.45) 60%, transparent 100%); }
+.hero--big .beat.beat--claim p.g-h { margin: 0; color: var(--snow); font: 700 clamp(40px, 4.4vw, 68px)/1.12 var(--display); letter-spacing: -.035em; text-shadow: 0 2px 30px rgba(8,11,16,.8); }
+.hero--big .beat.beat--claim p.g-h b { color: var(--accent); }
+.hero--big .beat.beat--claim p.g-h s { text-decoration: none; color: rgba(238,241,245,.55); }
+.hero--big .beat.beat--claim p.g-sub { margin: 28px auto 0; max-width: 980px; font-size: clamp(19px, 1.7vw, 25px); line-height: 1.55; color: rgba(238,241,245,.82); }
+.hero--big .beat.beat--claim p.g-sub em { font-style: normal; font-weight: 700; color: var(--accent); }
+/* pages 2-4: the wording of the three result boxes, large */
+.hero--big .beat--box { display: flex; flex-direction: column; gap: 14px; }
+.hero--big .beat.beat--box p.bx-k { margin: 0; font: 800 clamp(34px, 3.4vw, 52px)/1.05 var(--display); letter-spacing: -.025em; color: var(--accent); }
+.hero--big .beat--box .gp-big { font-size: clamp(104px, 11vw, 176px); line-height: .9; }
+.hero--big .beat--box .gp-big small { font-size: clamp(28px, 2.8vw, 42px); }
+.hero--big .beat.beat--box p.bx-t { margin: 0; font-size: clamp(21px, 1.9vw, 28px); line-height: 1.38; color: rgba(238,241,245,.9); text-shadow: 0 1px 16px rgba(8,11,16,.9); }
+.hero--big .beat.beat--box p.bx-t b, .hero--big .beat.beat--box p.bx-f b { color: var(--accent); }
+.hero--big .beat.beat--box p.bx-f { margin: 2px 0 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; color: rgba(238,241,245,.68); }
+@media (max-width: 980px) {
+  .hero--big .beat--claim { top: 50%; bottom: auto; transform: translateY(calc(-50% + 18px)); }
+  .hero--big .beat--claim.on { transform: translateY(-50%); }
+  .hero--big .beat.beat--claim p.g-h { font-size: clamp(30px, 8vw, 44px); }
+  .hero--big .beat.beat--claim p.g-sub { font-size: 16px; margin-top: 18px; }
+  .hero--big .beat--box { gap: 6px; }
+  .hero--big .beat.beat--box p.bx-k { font-size: 26px; }
+  .hero--big .beat--box .gp-big { font-size: 64px; }
+  .hero--big .beat--box .gp-big small { font-size: 22px; }
+  .hero--big .beat.beat--box p.bx-t { font-size: 16px; }
+  .hero--big .beat.beat--box p.bx-f { font-size: 13.5px; }
+}
+@media (max-width: 980px) and (max-height: 760px) { .hero--big .beat.beat--box p.bx-f { display: none; } }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0d12'/%3E%3Ctext x='5' y='23' font-family='Arial' font-weight='700' font-size='19' fill='%23eef1f5'%3EH%3C/text%3E%3Ctext x='20' y='14' font-family='Arial' font-weight='700' font-size='11' fill='%23f2a81e'%3E2%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ============================================================ NAV -->
+<div class="nav" id="nav"><div class="nav-in">
+  <a class="brand" href="#hero">Harness<sup>2</sup></a>
+  <div class="nav-links">
+    <a href="#glance">At a glance</a><a href="#overview">Video</a><a href="#results">Benchmark</a><a href="#sim-videos">Simulation</a><a href="#tools">Localizers</a><a href="#real">Real robot</a><a href="#builds">Build speed</a><a href="#method">Method</a><a href="#analysis">Analysis</a>
+  </div>
+  <a class="nav-cta" href="#film">Watch the film</a>
+</div></div>
+
+<!-- =================================================== RESULTS AT A GLANCE -->
+<!-- ================================================ HERO (scroll story) -->
+<section id="hero" class="hero hero--big" data-nav="dark">
+  <div class="pin">
+    <div class="hero-bg" id="hero-bg">
+      <video autoplay muted loop playsinline preload="auto" poster="webpage/assets/poster/hero.jpg" src="webpage/assets/video/hero/hero.mp4"></video>
+    </div>
+
+    <!-- pages: shown for scroll progress in [data-a, data-b) -->
+    <div class="layer" data-a="0.3" data-b="0.53" data-k="sota">
+      <div class="stage-box">
+        <div class="panel hx">
+          <div class="gp-chips"><span><b>8.2×</b>Egg</span><span><b>7.9×</b>Toolbox</span><span><b>3.0×</b>Key</span><span><b>2.3×</b>hardest five</span></div>
+          <div class="hx-foot">Ratio of first-attempt success to the best leaderboard entry on each task (2 Nov 2026).</div>
+        </div>
+      </div>
+    </div>
+    <div class="layer" data-a="0.53" data-b="0.76" data-k="real">
+      <div class="stage-box">
+        <div class="panel hx">
+          <div class="gs"><div class="gs-leg"><span><i class="s"></i>simulation</span><span><i class="r"></i>real robot, 10 trials</span></div><div class="gs-row"><span class="gs-n">Plug</span><span class="gs-bars"><i class="s" style="width:97.6%"></i><i class="r" style="width:90%"></i></span><span class="gs-v"><b>97.6%</b> → <b class="r">9/10</b></span></div><div class="gs-row"><span class="gs-n">Key</span><span class="gs-bars"><i class="s" style="width:95.2%"></i><i class="r" style="width:90%"></i></span><span class="gs-v"><b>95.2%</b> → <b class="r">9/10</b></span></div><div class="gs-row"><span class="gs-n">Egg</span><span class="gs-bars"><i class="s" style="width:48.9%"></i><i class="r" style="width:50%"></i></span><span class="gs-v"><b>48.9%</b> → <b class="r">5/10</b></span></div></div>
+          <div class="vs"><div><b>23<small>/30</small></b><span>Harness² · 0 real demos</span></div><div class="vs-x">vs</div><div class="dim"><b>7<small>/30</small></b><span>π0.5 · 100 real demos per task</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="layer" data-a="0.76" data-b="1.01" data-k="speed">
+      <div class="stage-box">
+        <div class="panel race" id="race">
+          <div class="race-h"><span>Real robot · time per trial</span><span><i class="o"></i>Harness², measured <i class="d"></i>Direct VLM control, estimated</span></div>
+          <div class="rc" data-o="100" data-d="1475"><span class="rc-n"><code>plug_in_charger</code><small><em>100 s</em> vs ≈25 min</small></span><span class="rc-t"><i class="o"></i><i class="d"></i></span><b>14.8×</b></div>
+          <div class="rc" data-o="137" data-d="1110"><span class="rc-n"><code>insert_key</code><small><em>137 s</em> vs ≈18 min</small></span><span class="rc-t"><i class="o"></i><i class="d"></i></span><b>8.1×</b></div>
+          <div class="rc" data-o="219" data-d="3225"><span class="rc-n"><code>fill_egg_holder</code><small><em>219 s</em> vs ≈54 min</small></span><span class="rc-t"><i class="o"></i><i class="d"></i></span><b>14.7×</b></div>
+          <div class="race-clock"><span id="race-clock">0:00</span> elapsed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="h-title" id="h-title">
+        <div class="h-pill"><span class="dot"></span>Project page</div>
+        <h1 class="wordmark" aria-label="Harness squared">Harness<b>2</b></h1>
+        <p class="tagline">Building Robotic Harness by VLM Harness for Fine-Grained Manipulation</p>
+        <div class="btns">
+          <a class="btn primary" href="#film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Film</a>
+          <a class="btn" href="#results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmark</a>
+          <a class="btn" href="#sim-videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Simulation</a>
+          <a class="btn" href="#real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor"/></svg>Real robot</a>
+        </div>
+      </div>
+      <div class="scrollcue" id="cue">Scroll<span></span></div>
+
+      <div class="beat beat--claim" data-a="0.07" data-b="0.3"><p class="g-h">Best on <b>all 8</b> fine-grained RoboDojo tasks:<br><b>68.6%</b> vs <s>38.5%</s> for the state of the art.</p><p class="g-sub"><em>+30.1 points · 1.8×</em> the best leaderboard entry per task, in mean first-attempt success on all 1,343 official episodes. A pure VLA (π0.5) reaches 0.8%; the same VLM without our tools, 0%.</p></div>
+      <div class="beat beat--box" data-a="0.3" data-b="0.53"><p class="bx-k">Beats SOTA</p><b class="gp-big">1.8<i>×</i></b><p class="bx-t">the best leaderboard entry per task, on average — and best on <b>all 8</b> tasks</p></div>
+      <div class="beat beat--box" data-a="0.53" data-b="0.76"><p class="bx-k">Zero-shot</p><b class="gp-big">0<small>real demos</small></b><p class="bx-t">Trained only in simulation — real-robot success <b>tracks simulation</b></p><p class="bx-f">π0.5 with 100 real demos per task: 7/30 · Harness²: <b>23/30</b></p></div>
+      <div class="beat beat--box" data-a="0.76" data-b="1.01"><p class="bx-k">Fast deployment</p><b class="gp-big">≈10<i>×</i></b><p class="bx-t">faster than direct VLM control on the real robot — <b>minutes become seconds</b></p><p class="bx-f">The VLM only decides; skills act at the 25 Hz control rate.</p></div>
+
+      <nav class="rail" id="rail" aria-label="Story">
+        <a href="#hero" data-a="0" data-b="0.07">Harness²</a>
+        <a href="#hero" data-a="0.07" data-b="0.3">68.6% vs 38.5%</a>
+        <a href="#hero" data-a="0.3" data-b="0.53">1.8× SOTA</a>
+        <a href="#hero" data-a="0.53" data-b="0.76">Zero-shot</a>
+        <a href="#hero" data-a="0.76" data-b="1.01">≈10× faster</a>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section id="glance" class="glance" data-nav="dark">
+  <div class="g-bg"><video autoplay muted loop playsinline preload="auto" poster="webpage/assets/poster/hero.jpg" src="webpage/assets/video/hero/hero.mp4"></video></div>
+  <div class="g-in">
+    
+
+    <div class="g-block">
+      <div class="g-bh"><span class="g-k">Simulation · RoboDojo · all official layouts</span><h2>Margin over the best leaderboard entry, per task</h2></div>
+      <div class="g-sim">
+        <div class="gb">
+          <div class="gb-leg"><span><i class="o"></i>Harness² (ours)</span><span><i class="b"></i>Best leaderboard entry per task (2 Nov 2026)</span><span class="gb-leg-g">ratio to best entry</span></div>
+        <div class="gb-row" title="fill_egg_holder: Harness² 48.9% vs best leaderboard entry 6.0% (PyRUA-Lean)">
+          <span class="gb-n">Egg</span>
+          <span class="gb-t"><i class="gb-best" style="width:6.0%"></i><i class="gb-ours" style="width:48.9%"></i></span>
+          <span class="gb-v"><b>48.9</b> vs 6.0</span>
+          <span class="gb-x gb-x--xl"><b>8.2<i>×</i></b><small>+42.9 pts</small></span>
+        </div>
+        <div class="gb-row" title="store_tools_in_toolbox: Harness² 79.4% vs best leaderboard entry 10.0% (GO-3 Nano)">
+          <span class="gb-n">Toolbox</span>
+          <span class="gb-t"><i class="gb-best" style="width:10.0%"></i><i class="gb-ours" style="width:79.4%"></i></span>
+          <span class="gb-v"><b>79.4</b> vs 10.0</span>
+          <span class="gb-x gb-x--xl"><b>7.9<i>×</i></b><small>+69.4 pts</small></span>
+        </div>
+        <div class="gb-row" title="insert_key: Harness² 95.2% vs best leaderboard entry 32.0% (GO-3 Nano)">
+          <span class="gb-n">Key</span>
+          <span class="gb-t"><i class="gb-best" style="width:32.0%"></i><i class="gb-ours" style="width:95.2%"></i></span>
+          <span class="gb-v"><b>95.2</b> vs 32.0</span>
+          <span class="gb-x gb-x--l"><b>3.0<i>×</i></b><small>+63.2 pts</small></span>
+        </div>
+        <div class="gb-row" title="pack_objects_into_boxes: Harness² 50.3% vs best leaderboard entry 30.0% (PyRUA-Lean)">
+          <span class="gb-n">Pack</span>
+          <span class="gb-t"><i class="gb-best" style="width:30.0%"></i><i class="gb-ours" style="width:50.3%"></i></span>
+          <span class="gb-v"><b>50.3</b> vs 30.0</span>
+          <span class="gb-x gb-x--m"><b>1.7<i>×</i></b><small>+20.3 pts</small></span>
+        </div>
+        <div class="gb-row" title="plug_in_charger: Harness² 97.6% vs best leaderboard entry 70.0% (GO-3 Nano)">
+          <span class="gb-n">Plug</span>
+          <span class="gb-t"><i class="gb-best" style="width:70.0%"></i><i class="gb-ours" style="width:97.6%"></i></span>
+          <span class="gb-v"><b>97.6</b> vs 70.0</span>
+          <span class="gb-x gb-x--m"><b>1.4<i>×</i></b><small>+27.6 pts</small></span>
+        </div>
+        <div class="gb-row" title="organize_table: Harness² 47.3% vs best leaderboard entry 36.0% (Q0-Preview)">
+          <span class="gb-n">Organize</span>
+          <span class="gb-t"><i class="gb-best" style="width:36.0%"></i><i class="gb-ours" style="width:47.3%"></i></span>
+          <span class="gb-v"><b>47.3</b> vs 36.0</span>
+          <span class="gb-x gb-x--m"><b>1.3<i>×</i></b><small>+11.3 pts</small></span>
+        </div>
+        <div class="gb-row" title="insert_tubes: Harness² 95.2% vs best leaderboard entry 92.0% (GO-3 Nano)">
+          <span class="gb-n">Tubes</span>
+          <span class="gb-t"><i class="gb-best" style="width:92.0%"></i><i class="gb-ours" style="width:95.2%"></i></span>
+          <span class="gb-v"><b>95.2</b> vs 92.0</span>
+          <span class="gb-x gb-x--m"><b>1.0<i>×</i></b><small>+3.2 pts</small></span>
+        </div>
+        <div class="gb-row" title="hang_mugs: Harness² 34.5% vs best leaderboard entry 32.0% (VPP2)">
+          <span class="gb-n">Mugs</span>
+          <span class="gb-t"><i class="gb-best" style="width:32.0%"></i><i class="gb-ours" style="width:34.5%"></i></span>
+          <span class="gb-v"><b>34.5</b> vs 32.0</span>
+          <span class="gb-x gb-x--m"><b>1.1<i>×</i></b><small>+2.5 pts</small></span>
+        </div>
+          <div class="gb-sum"><span>Hardest five: <b>52.1%</b> vs 22.8% · <em>2.3×</em></span><span>Insertion: <b>96.0%</b> vs 64.7% · <em>1.5×</em></span><span>All eight: <b>68.6%</b> vs 38.5% · <em>1.8×</em></span></div>
+          <p class="gb-foot">First-attempt success (%) on all official layouts. Pack and Mugs: the leaderboard averages base and random layouts, ours is base only.</p>
+        </div>
+        <div class="g-vids">
+          <figure class="gv"><video muted loop playsinline preload="none" data-lazy="hd/sim/egg_01_basket-left_eggs-square_s2L9.mp4" poster="webpage/assets/poster/sim_egg_01_basket-left_eggs-square_s2L9.jpg"></video><figcaption><b>fill_egg_holder</b> · 48.9% vs 6.0% · <em>8.2×</em></figcaption></figure>
+          <figure class="gv"><video muted loop playsinline preload="none" data-lazy="hd/sim/store_tools_02_box-center-far_tools-spread_s0L30.mp4" poster="webpage/assets/poster/sim_store_tools_02_box-center-far_tools-spread_s0L30.jpg"></video><figcaption><b>store_tools_in_toolbox</b> · 79.4% vs 10.0% · <em>7.9×</em></figcaption></figure>
+          <figure class="gv"><video muted loop playsinline preload="none" data-lazy="hd/sim/plug_01_opposite_left-arm_far_s0L2.mp4" poster="webpage/assets/poster/sim_plug_01_opposite_left-arm_far_s0L2.jpg"></video><figcaption><b>plug_in_charger</b> · 97.6% vs 70.0% · <em>+27.6</em></figcaption></figure>
+          <figure class="gv"><video muted loop playsinline preload="none" data-lazy="webpage/assets/video/sim/insert_key_S0-L00.mp4" poster="webpage/assets/poster/sim_insert_key_S0-L00.jpg"></video><figcaption><b>insert_key</b> · 95.2% vs 32.0% · <em>3.0×</em> · 0.5× speed</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="g-block">
+      <div class="g-bh"><span class="g-k">Real robot · trained only in simulation · uncut</span><h2>Zero-shot on the real robot: <b class="hl">23/30</b> vs 7/30 for π0.5</h2></div>
+      <div class="g-real">
+        <div class="gr">
+          <div class="gr-h"><code>plug_in_charger</code><span><b>9/10</b> vs π0.5 2/10</span></div>
+          <div class="gr-sim">in simulation <b>97.6%</b> → real <b class="o">9/10</b></div>
+          <figure class="gv"><video muted loop playsinline preload="none" data-lazy="webpage/assets/video/real/plug_success_01.mp4" poster="webpage/assets/poster/real_plug_success_01.jpg"></video><figcaption><b class="o">Harness² · 0 real demos</b></figcaption></figure>
+          <figure class="gv gv--pi"><video muted loop playsinline preload="none" data-lazy="webpage/assets/video/real_pi05/plug_trial_01.mp4" poster="webpage/assets/poster/pi05_plug_trial_01.jpg"></video><figcaption><b>π0.5 · 100 teleoperated demos</b></figcaption></figure>
+        </div>
+        <div class="gr">
+          <div class="gr-h"><code>insert_key</code><span><b>9/10</b> vs π0.5 0/10</span></div>
+          <div class="gr-sim">in simulation <b>95.2%</b> → real <b class="o">9/10</b></div>
+          <figure class="gv"><video muted loop playsinline preload="none" data-lazy="webpage/assets/video/real/key_success_07.mp4" poster="webpage/assets/poster/real_key_success_07.jpg"></video><figcaption><b class="o">Harness² · 0 real demos</b></figcaption></figure>
+          <figure class="gv gv--pi"><video muted loop playsinline preload="none" data-lazy="webpage/assets/video/real_pi05/key_trial_01.mp4" poster="webpage/assets/poster/pi05_key_trial_01.jpg"></video><figcaption><b>π0.5 · 100 teleoperated demos</b></figcaption></figure>
+        </div>
+        <div class="gr">
+          <div class="gr-h"><code>fill_egg_holder</code><span><b>5/10</b> vs π0.5 5/10</span></div>
+          <div class="gr-sim">in simulation <b>48.9%</b> → real <b class="o">5/10</b></div>
+          <figure class="gv"><video muted loop playsinline preload="none" data-lazy="webpage/assets/video/real/egg_success_01.mp4" poster="webpage/assets/poster/real_egg_success_01.jpg"></video><figcaption><b class="o">Harness² · 0 real demos</b></figcaption></figure>
+          <figure class="gv gv--pi"><video muted loop playsinline preload="none" data-lazy="webpage/assets/video/real_pi05/egg_trial_01.mp4" poster="webpage/assets/poster/pi05_egg_trial_01.jpg"></video><figcaption><b>π0.5 · 100 teleoperated demos</b></figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="g-block">
+      <div class="g-bh"><span class="g-k">Built by the agent · no human intervention</span><h2><code>insert_key</code> built from scratch: <b class="hl">90.9%</b> in 4.5 h</h2>
+      </div>
+      <div class="g-build">
+        <figure class="gb bc-fig"><svg class="bc" viewBox="0 0 640 300" role="img" aria-label="insert_key build from scratch: seed-1 success of each frozen version over wall-clock hours"><line x1="64" x2="620" y1="262.0" y2="262.0" class="bc-grid"/><text x="54" y="267.0" text-anchor="end" class="bc-ax">0%</text><line x1="64" x2="620" y1="203.0" y2="203.0" class="bc-grid"/><text x="54" y="208.0" text-anchor="end" class="bc-ax">25%</text><line x1="64" x2="620" y1="144.0" y2="144.0" class="bc-grid"/><text x="54" y="149.0" text-anchor="end" class="bc-ax">50%</text><line x1="64" x2="620" y1="85.0" y2="85.0" class="bc-grid"/><text x="54" y="90.0" text-anchor="end" class="bc-ax">75%</text><line x1="64" x2="620" y1="26.0" y2="26.0" class="bc-grid"/><text x="54" y="31.0" text-anchor="end" class="bc-ax">100%</text><text x="64.0" y="286" text-anchor="middle" class="bc-ax">0 h</text><text x="175.2" y="286" text-anchor="middle" class="bc-ax">2 h</text><text x="286.4" y="286" text-anchor="middle" class="bc-ax">4 h</text><text x="397.6" y="286" text-anchor="middle" class="bc-ax">6 h</text><text x="508.8" y="286" text-anchor="middle" class="bc-ax">8 h</text><text x="620.0" y="286" text-anchor="middle" class="bc-ax">10 h</text><line x1="64" x2="620" y1="186.5" y2="186.5" class="bc-base"/><text x="616" y="206.5" text-anchor="end" class="bc-bl">best leaderboard entry · 32.0%</text><circle cx="64.0" cy="262.0" r="5" class="bc-start"/><text x="72.0" y="252.0" class="bc-ax">start: nothing built · Astra alone 0%</text><polyline points="180.8,141.9 219.7,98.9 264.2,103.2 314.2,47.5 469.9,43.2 492.1,43.2 508.8,39.0 531.0,47.5 592.2,39.0" class="bc-line"/><g class="bc-pt"><circle cx="180.8" cy="141.9" r="5" class="bc-dot"/><circle cx="180.8" cy="141.9" r="14" fill="transparent"><title>v1 · 2.1 h · 50.9% on seed 1 — classical localizers, stages chained by scripts</title></circle></g><g class="bc-pt"><circle cx="219.7" cy="98.9" r="5" class="bc-dot"/><circle cx="219.7" cy="98.9" r="14" fill="transparent"><title>v2 · 2.8 h · 69.1% on seed 1 — VLM sequences the tools; learned key-tip localizer</title></circle></g><g class="bc-pt"><circle cx="264.2" cy="103.2" r="5" class="bc-dot"/><circle cx="264.2" cy="103.2" r="14" fill="transparent"><title>v3 · 3.6 h · 67.3% on seed 1 — regrasp before insertion; second servo near the lock</title></circle></g><g class="bc-pt"><circle cx="314.2" cy="47.5" r="7" class="bc-key"/><circle cx="314.2" cy="47.5" r="14" fill="transparent"><title>v4 · 4.5 h · 90.9% on seed 1 — lower lift after the grasp</title></circle></g><g class="bc-pt"><circle cx="469.9" cy="43.2" r="5" class="bc-dot"/><circle cx="469.9" cy="43.2" r="14" fill="transparent"><title>v5 · 7.3 h · 92.7% on seed 1 — visual closed loop at the handover; slip detection</title></circle></g><g class="bc-pt"><circle cx="492.1" cy="43.2" r="5" class="bc-dot"/><circle cx="492.1" cy="43.2" r="14" fill="transparent"><title>v6 · 7.7 h · 92.7% on seed 1 — key-tip localizer v5; larger servo correction</title></circle></g><g class="bc-pt"><circle cx="508.8" cy="39.0" r="5" class="bc-dot"/><circle cx="508.8" cy="39.0" r="14" fill="transparent"><title>v7 · 8.0 h · 94.5% on seed 1 — slow press until the key is seated</title></circle></g><g class="bc-pt"><circle cx="531.0" cy="47.5" r="5" class="bc-dot"/><circle cx="531.0" cy="47.5" r="14" fill="transparent"><title>v8 · 8.4 h · 90.9% on seed 1 — back off and re-press when jammed</title></circle></g><g class="bc-pt"><circle cx="592.2" cy="39.0" r="5" class="bc-dot"/><circle cx="592.2" cy="39.0" r="14" fill="transparent"><title>v9 · 9.5 h · 94.5% on seed 1 — key-ring localizer to detect slip</title></circle></g><text x="190.8" y="163.9" class="bc-lab">v1 · 2.1 h · 50.9%</text><text x="308.2" y="31.5" text-anchor="middle" class="bc-lab bc-lab--k">v4 · 4.5 h · 90.9%</text><text x="508.8" y="25.0" text-anchor="middle" class="bc-lab">v7 · 8.0 h · 94.5%</text></svg>
+          <figcaption class="bc-cap">Seed-1 success of each frozen version vs. hours since the start (hover a point).</figcaption>
+        </figure>
+        <div class="g-kpis">
+          <a class="kpi" href="#results"><b>0% → 68.6%</b><span>the same VLM without vs. with the tools the agent built</span></a>
+          <a class="kpi" href="#tools"><b>0.5 mm</b><span>median localization error, vs. 2.1–7.0 mm for SAM3-based perception</span></a>
+        </div>
+      </div>
+      <div class="btns g-btns">
+        <a class="btn primary" href="#film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Video overview</a>
+        <a class="btn" href="#results">Full benchmark results</a>
+        <a class="btn" href="#real">All 60 real-robot trials</a>
+        <a class="btn" href="#sim-videos">Simulation rollouts</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================== CONTENTS (fixed) -->
+<aside class="outline" id="outline" aria-label="Contents">
+  <nav>
+    <a href="#glance">Results at a glance</a>
+    <a href="#overview">Video overview</a>
+    <a href="#results">Benchmark</a>
+    <a href="#per-seed" data-level="2">Per-seed results</a>
+    <a href="#pack-random" data-level="2">Pack: random layouts</a>
+    <a href="#sim-videos">Simulation</a>
+    <a href="#tools">Visual localizers</a>
+    <a href="#kpnet-video" data-level="2">KPNet + PnP in action</a>
+    <a href="#toolbox-video" data-level="2">SegNet + KPNet on the toolbox</a>
+    <a href="#loc-compare" data-level="2">vs. generic perception</a>
+    <a href="#real">Real robot</a>
+    <a href="#builds">Build speed</a>
+    <a href="#method">Method</a>
+    <a href="#failure-modes" data-level="2">Two failure modes</a>
+    <a href="#inner" data-level="2">Inner harness</a>
+    <a href="#outer" data-level="2">Outer harness</a>
+    <a href="#analysis">Analysis</a>
+    <a href="#efficiency" data-level="2">Deployment efficiency</a>
+    <a href="#build">Training the tools</a>
+    <a href="#protocol">Evaluation protocol</a>
+    <a href="#limitations">Limitations</a>
+  </nav>
+</aside>
+
+<!-- ======================================================== OVERVIEW -->
+<section id="overview" class="band dark" data-nav="dark">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">Harness²</div>
+      <h2>Video overview</h2>
+    </header>
+
+    <figure class="film-fig" id="film">
+      <figcaption class="film-head"><button class="pi" id="film-play" type="button" aria-label="Play the video"></button><h3>Video overview</h3><span class="dur">2:56</span></figcaption>
+      <div class="theater">
+        <video id="film-video" controls playsinline preload="metadata" poster="webpage/assets/poster/film.jpg" src="harness2_film.mp4"></video>
+        <div class="chapters" id="chapters" data-ch='[[0,"Millimeters matter"],[20,"The problem"],[44,"A harness that builds a harness"],[80,"See the millimeter"],[96,"Simulation results"],[120,"Zero-shot on real robots"],[176,"No human in the loop"]]'></div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ========================================================= RESULTS -->
+<section id="results" class="band light from-dark" data-nav="light">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">01 · RoboDojo benchmark</div>
+      <h2>Best on every task</h2>
+      <p class="lead">68.6% vs 38.5% for the best leaderboard entry per task — every official layout, first attempt.</p>
+    </header>
+    <div id="main-chart" class="chart card-pad"></div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr class="group"><th></th><th colspan="6">Hardest five</th><th colspan="4">Insertion</th><th></th></tr>
+          <tr><th>Method</th><th>Egg</th><th>Toolbox</th><th>Pack</th><th>Mugs</th><th>Organize</th><th class="avg">Avg.</th><th>Plug</th><th>Key</th><th>Tubes</th><th class="avg">Avg.</th><th class="avg">All</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Leaderboard best (2 Nov 2026)</td><td>6.0</td><td>10.0</td><td>30.0</td><td>32.0</td><td>36.0</td><td class="avg">22.8</td><td>70.0</td><td>32.0</td><td>92.0</td><td class="avg">64.7</td><td class="avg">38.5</td></tr>
+          <tr><td>Astra, direct control</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td class="avg">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td class="avg">0.0</td><td class="avg">0.0</td></tr>
+          <tr><td>Auriga</td><td>0.7</td><td>0.0</td><td>14.7</td><td>4.0</td><td>19.3</td><td class="avg">7.7</td><td>20.7</td><td>0.0</td><td>46.0</td><td class="avg">22.2</td><td class="avg">13.2</td></tr>
+          <tr><td>PyRUA-Lean</td><td>6.0</td><td>0.0</td><td>30.0</td><td>12.0</td><td>4.0</td><td class="avg">10.4</td><td>16.0</td><td>0.0</td><td>50.0</td><td class="avg">22.0</td><td class="avg">14.8</td></tr>
+          <tr><td>π0.5</td><td>0.0</td><td>0.0</td><td>2.7</td><td>0.0</td><td>0.0</td><td class="avg">0.5</td><td>0.0</td><td>0.0</td><td>3.3</td><td class="avg">1.1</td><td class="avg">0.8</td></tr>
+          <tr class="ours"><td>Harness² (ours)</td><td>48.9</td><td>79.4</td><td>50.3</td><td>34.5</td><td>47.3</td><td class="avg">52.1</td><td>97.6</td><td>95.2</td><td>95.2</td><td class="avg">96.0</td><td class="avg">68.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-cap"><b>Tab. 2.</b> First-attempt success (%), 165 episodes per task (188 for Egg). Baselines: RoboDojo leaderboard, 2 Nov 2026; Auriga from its report. Astra direct control is the same VLM with only the base tools. For Pack and Mugs the leaderboard averages base and random layouts; ours is base only.</p>
+
+    <div class="more-list">
+      <details class="more" id="per-seed"><summary><span class="mt">Per-seed results</span><span class="md">First-attempt success of Harness² on each of the three official seeds, for all eight tasks.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Task</th><th>Seed 0</th><th>Seed 1</th><th>Seed 2</th><th>Total (%)</th></tr></thead>
+            <tbody>
+              <tr><td><code>fill_egg_holder</code></td><td>31/64</td><td>34/63</td><td>27/61</td><td>92/188 (48.9)</td></tr>
+              <tr><td><code>store_tools_in_toolbox</code></td><td>42/55</td><td>48/55</td><td>41/55</td><td>131/165 (79.4)</td></tr>
+              <tr><td><code>hang_mugs</code> (latest version)</td><td>20/30</td><td>13/30</td><td>16/30</td><td>49/90 (54.4)</td></tr>
+              <tr><td><code>hang_mugs_random</code> (latest version)</td><td>6/30</td><td>8/30</td><td>11/30</td><td>25/90 (27.8)</td></tr>
+              <tr><td><code>organize_table</code></td><td>26/55</td><td>25/55</td><td>27/55</td><td>78/165 (47.3)</td></tr>
+              <tr><td><code>plug_in_charger</code></td><td>54/55</td><td>53/55</td><td>54/55</td><td>161/165 (97.6)</td></tr>
+              <tr><td><code>insert_key</code></td><td>53/55</td><td>51/55</td><td>53/55</td><td>157/165 (95.2)</td></tr>
+              <tr><td><code>insert_tubes</code></td><td>52/55</td><td>53/55</td><td>52/55</td><td>157/165 (95.2)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-cap"><b>Per seed.</b> <code>hang_mugs</code> rows: latest version, 30 layouts per seed (Tab. 2 reports 57/165). Egg: 7 of 195 layouts with a broken initial scene are discarded, as in the official evaluation.</p>
+      </div></details>
+      <details class="more" id="pack-random"><summary><span class="mt">Random layouts of <code>pack_objects_into_boxes</code></span><span class="md">Unseen objects: 36.7% vs 20.0% for the best entry (base: 58.2% vs 40.0%).</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+        <div class="prose"><p>Random layouts use object models never seen in base layouts; all official base and random layouts are evaluated (3 × 55 and 3 × 30), from RGB and proprioception only.</p></div>
+        <div class="hbars">
+          <div class="hbar hbar--ours"><span>Harness², base</span><div class="hbar__track"><div class="hbar__fill" data-w="58.2"></div></div><span class="hbar__v">58.2</span></div>
+          <div class="hbar"><span>Best entry, base</span><div class="hbar__track"><div class="hbar__fill" data-w="40"></div></div><span class="hbar__v">40.0</span></div>
+          <div class="hbar hbar--ours"><span>Harness², random (unseen objects)</span><div class="hbar__track"><div class="hbar__fill" data-w="36.7"></div></div><span class="hbar__v">36.7</span></div>
+          <div class="hbar"><span>Best entry, random</span><div class="hbar__track"><div class="hbar__fill" data-w="20"></div></div><span class="hbar__v">20.0</span></div>
+          <div class="hbar hbar--ours"><span>Harness², mean (leaderboard metric)</span><div class="hbar__track"><div class="hbar__fill" data-w="47.4"></div></div><span class="hbar__v">47.4</span></div>
+          <div class="hbar"><span>Best entry, mean</span><div class="hbar__track"><div class="hbar__fill" data-w="30"></div></div><span class="hbar__v">30.0</span></div>
+        </div>
+        <p class="table-cap">Base 96/165 (95% CI 50.6–65.4), random 33/90 (27.4–47.0); best entry PyRUA-Lean. Latest <code>hang_mugs</code>: 54.4% base, 27.8% random (mean 41.1% vs 32.0%).</p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== SIM VIDEOS -->
+<section id="sim-videos" class="band dark from-light" data-nav="dark">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">02 · Simulation</div>
+      <h2>Rollouts on official layouts</h2>
+      <p class="lead">Successful episodes on official layouts — head, left-wrist and right-wrist cameras.</p>
+    </header>
+    <div id="sim-gallery" class="reveal"></div>
+  </div>
+</section>
+
+<!-- =========================================================== TOOLS -->
+<section id="tools" class="band light from-dark" data-nav="light">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">03 · Visual localizers</div>
+      <h2>See the millimeter</h2>
+      <p class="lead">0.5 mm median offset error; generic SAM3-based perception is off by 2–7 mm. Labels come from CAD keypoints and simulator poses — nothing is annotated.</p>
+    </header>
+
+    <h3 id="kpnet-video">KPNet + PnP on <code>plug_in_charger</code></h3>
+    <div class="prose"><p>The deployed tool code, re-run on every frame of evaluation episodes; its readings match what Astra received. Watch the offset close to under a millimeter.</p></div>
+    <div id="tool-gallery" class="reveal"></div>
+
+    <h3 id="toolbox-video">SegNet and in-hand KPNet on <code>store_tools_in_toolbox</code></h3>
+    <div class="prose"><p>SegNet segments the tools and their empty slots (tool mIoU 0.954 vs 0.594 for SAM3 zero-shot); an in-hand KPNet tracks the held tool.</p></div>
+    <div id="toolbox-gallery" class="reveal"></div>
+
+    <h3 id="loc-compare">Against generic perception</h3>
+    <div class="prose"><p>Against the SAM3-based perception of PyRUA-Lean and Auriga on the same 1174 frames and the same RGB inputs; Auriga additionally gets ground-truth depth.</p></div>
+    <figure class="wide reveal">
+      <div class="figure-frame"><img src="webpage/assets/img/loc_compare.jpg" alt="Localization comparison of KPNet and SAM3 on plug_in_charger, simulation and real." loading="lazy"></div>
+      <figcaption><span class="fig-label">Fig. 3.</span> KPNet + PnP vs. SAM3 masks, in simulation and on the real robot. Click to enlarge.</figcaption>
+    </figure>
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr class="group"><th></th><th></th><th colspan="3">All frames</th><th>Near</th><th></th></tr>
+          <tr><th>Method</th><th>Found (%)</th><th>Med. (mm)</th><th>p90 (mm)</th><th>&lt;3 mm (%)</th><th>&lt;3 mm (%)</th><th>Time (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PyRUA-Lean (head)</td><td>74.3</td><td>2.1</td><td>9.6</td><td>47.6</td><td>51.1</td><td>3.3</td></tr>
+          <tr><td>PyRUA-Lean (wrist)</td><td>84.7</td><td>7.0</td><td>41.4</td><td>25.5</td><td>30.7</td><td>2.0</td></tr>
+          <tr><td>Auriga† (head)</td><td>71.0</td><td>6.2</td><td>8.8</td><td>0.2</td><td>0.2</td><td>0.3</td></tr>
+          <tr><td>Auriga† (wrist)</td><td>78.4</td><td>5.7</td><td>38.8</td><td>21.3</td><td>25.8</td><td>0.4</td></tr>
+          <tr class="ours"><td>KPNet + PnP (ours)</td><td>78.7</td><td>0.5</td><td>5.6</td><td>67.2</td><td>78.7</td><td>0.13</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-cap"><b>Tab. 5.</b> xy error of the three outlet positions, 1174 frames (Near: 963 frames within 6 cm of the strip). †Ground-truth depth.</p>
+
+    <div class="more-list"> <details class="more"><summary><span class="mt">Closed-loop replacement</span><span class="md">Replacing KPNet by Auriga in the deployed harness: 52/55 → 14/55 (p &lt; 10<sup>−10</sup>).</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in"><div class="prose"><p><b>Closed-loop replacement.</b> To compare the localizers on the states that each reaches itself, the power-strip pose from KPNet is replaced by the pose from Auriga (SAM3 masks, ground-truth depth) and everything else is left unchanged. On the 55 official layouts of seed 0, success drops from 52/55 to <b>14/55</b> (exact McNemar test, p &lt; 10<sup>−10</sup>).</p></div></div></details> <details class="more"><summary><span class="mt">New frames: 110 layouts, SAM3.1, true mask</span><span class="md">Same ranking on 1212 new frames; even the ground-truth mask reaches only 56.7% within 3 mm.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in"><div class="prose"><p><b>New frames on 110 layouts.</b> A rerun of the deployed harness on all 110 official layouts of seeds 0 and 2 (107/110 successes) gives 1212 localizer calls after the handover (996 within 6 cm). SAM3.1, used by Auriga itself, changes the estimates by 0.02 mm (head) and 0.17 mm (wrist, median). Given the ground-truth silhouette of the strip, the best mask any segmenter could produce, Auriga's geometry still errs by 4.9 mm (head) and 2.1 mm (wrist).</p></div><div class="table-wrap"><table><thead><tr class="group"><th></th><th></th><th colspan="3">All frames</th><th>Near</th><th></th></tr><tr><th>Method</th><th>Found (%)</th><th>Med. (mm)</th><th>p90 (mm)</th><th>&lt;3 mm (%)</th><th>&lt;3 mm (%)</th><th>Time (s)</th></tr></thead><tbody><tr><td>PyRUA-Lean (head)</td><td>70.5</td><td>2.0</td><td>10.7</td><td>45.2</td><td>48.6</td><td>2.7</td></tr><tr><td>PyRUA-Lean (wrist)</td><td>83.7</td><td>5.7</td><td>39.4</td><td>27.7</td><td>32.9</td><td>1.7</td></tr><tr><td>Auriga† SAM3 (head)</td><td>69.1</td><td>6.2</td><td>9.7</td><td>0.4</td><td>0.5</td><td>0.3</td></tr><tr><td>Auriga† SAM3 (wrist)</td><td>77.5</td><td>5.4</td><td>34.5</td><td>20.7</td><td>25.1</td><td>0.4</td></tr><tr><td>Auriga† SAM3.1 (head)</td><td>69.5</td><td>6.2</td><td>9.6</td><td>0.4</td><td>0.5</td><td>0.2</td></tr><tr><td>Auriga† SAM3.1 (wrist)</td><td>77.6</td><td>5.3</td><td>33.4</td><td>20.5</td><td>24.9</td><td>0.3</td></tr><tr><td>Auriga† true mask (head)</td><td>100.0</td><td>4.9</td><td>6.4</td><td>0.0</td><td>0.0</td><td>–</td></tr><tr><td>Auriga† true mask (wrist)</td><td>92.0</td><td>2.1</td><td>16.4</td><td>56.7</td><td>66.4</td><td>–</td></tr><tr class="ours"><td>KPNet + PnP (ours)</td><td>77.8</td><td>0.5</td><td>4.6</td><td>65.1</td><td>76.5</td><td>0.1</td></tr></tbody></table></div><p class="table-cap">1212 frames, 110 official layouts. †Ground-truth depth instead of VGGT.</p></div></details> <details class="more"><summary><span class="mt">KPNet vs. DINOv3</span><span class="md">KPNet (11.5 M): 0.13 mm vs. 0.44 mm for DINOv3 heads, same training frames.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+        <div class="prose"><p><b>KPNet vs. DINOv3.</b> Same 85,815 training frames; tested on ≈580 frames near the outlet.</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>Params</th><th>Med. / p90 (mm)</th><th>&lt;3 mm</th></tr></thead>
+            <tbody>
+              <tr><td>DINOv3 ViT-B, zero-shot match (16 reference frames)</td><td>86 M</td><td>35.1 / 50.7</td><td>0.5%</td></tr>
+              <tr><td>DINOv3 ViT-L, zero-shot match</td><td>303 M</td><td>20.7 / 38.0</td><td>1.4%</td></tr>
+              <tr><td>DINOv3 ViT-L, frozen + head</td><td>303 M + 2.8 M</td><td>0.61 / 1.35</td><td>96.2%</td></tr>
+              <tr><td>DINOv3 ViT-B, frozen + head</td><td>86 M + 2.2 M</td><td>0.44 / 1.03</td><td>97.0%</td></tr>
+              <tr class="ours"><td>KPNet (ours)</td><td>11.5 M</td><td>0.13 / 0.40</td><td>98.5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-cap">On <code>fill_egg_holder</code>, a wrist KPNet locates the egg center to 0.51 mm median.</p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ REAL -->
+<section id="real" class="band dark from-light" data-nav="dark">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">04 · Real robot</div>
+      <h2>Zero-shot on real robots</h2>
+      <p class="lead">VLA skills and localizers trained only in simulation, deployed zero-shot on a real ARX X5 pair. Reference: π0.5 post-trained on 100 teleoperated demonstrations per task. All 60 trials uncut, failures included.</p>
+    </header>
+    <div class="real-top">
+      <div class="realbars reveal" id="realbars" aria-label="Real-robot success per task">
+        <div class="rb-h"><span><i style="background:var(--c-ours)"></i>Harness² · 0 real demos</span><span><i style="background:var(--c-pi)"></i>π0.5 · 100 teleoperated demos</span></div>
+        <div class="rb"><span class="rb-t"><code>plug_in_charger</code></span><div class="rb-bars"><div class="hbar__track"><div class="hbar__fill rb-ours" data-w="90"></div></div><div class="hbar__track"><div class="hbar__fill rb-pi" data-w="20"></div></div></div><span class="rb-v"><b>9/10</b><br>2/10</span></div>
+        <div class="rb"><span class="rb-t"><code>insert_key</code></span><div class="rb-bars"><div class="hbar__track"><div class="hbar__fill rb-ours" data-w="90"></div></div><div class="hbar__track"><div class="hbar__fill rb-pi" data-w="0"></div></div></div><span class="rb-v"><b>9/10</b><br>0/10</span></div>
+        <div class="rb"><span class="rb-t"><code>fill_egg_holder</code></span><div class="rb-bars"><div class="hbar__track"><div class="hbar__fill rb-ours" data-w="50"></div></div><div class="hbar__track"><div class="hbar__fill rb-pi" data-w="50"></div></div></div><span class="rb-v"><b>5/10</b><br>5/10</span></div>
+      </div>
+      <div>
+        <div class="table-wrap reveal">
+          <table>
+            <thead><tr><th>Method</th><th>Real demos</th><th>Plug</th><th>Key</th><th>Egg</th></tr></thead>
+            <tbody>
+              <tr><td>π0.5, teleoperated data</td><td>100</td><td>2/10</td><td>0/10</td><td>5/10</td></tr>
+              <tr class="ours"><td>Harness² (Tab. 7)</td><td>0</td><td>9/10</td><td>9/10</td><td>5/10</td></tr>
+              <tr class="ours"><td>Harness², time per trial (Tab. 7)</td><td></td><td>100 s</td><td>137 s</td><td>219 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="table-cap"><b>Real-robot success.</b> On the two tasks that need millimeter alignment after a handover, Harness² succeeds in 9/10 each, π0.5 with 100 demonstrations in 2/10 (<code>plug_in_charger</code>) and 0/10 (<code>insert_key</code>); on <code>fill_egg_holder</code> both reach 5/10. 95% Wilson intervals: 59.6–98.2 (9/10), 23.7–76.3 (5/10), 5.7–51.0 (2/10), 0–27.8 (0/10); Fisher exact test, Harness² vs. π0.5: p = 0.005 on Plug, p &lt; 10<sup>−3</sup> on Key.</p>
+    <div id="real-gallery" class="reveal"></div>
+
+    <figure class="wide reveal big-fig">
+      <div class="figure-frame"><img src="webpage/assets/img/stages.jpg" alt="Stage decomposition on the real robot for fill_egg_holder, plug_in_charger and insert_key." loading="lazy"></div>
+      <figcaption><span class="fig-label">Stages on the real robot.</span> Found by the outer agent in simulation and used unchanged; each row ends one stage. Click to enlarge.</figcaption>
+    </figure>
+
+    <div class="more-list">
+      <details class="more"><summary><span class="mt">The uncut trials of Tab. 7</span><span class="md">100 s, 137 s and 219 s, at real speed.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+        <div class="uncut3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start;margin-bottom:28px">
+          <div class="screen"><span class="screen-tag"><code>plug_in_charger</code> · 100 s · 1×</span><video controls playsinline preload="none" poster="webpage/assets/poster/real_uncut_plug.jpg" src="webpage/assets/video/real_uncut/plug_uncut.mp4"></video></div>
+          <div class="screen"><span class="screen-tag"><code>insert_key</code> · 137 s · 1×</span><video controls playsinline preload="none" poster="webpage/assets/poster/real_uncut_key.jpg" src="webpage/assets/video/real_uncut/key_uncut.mp4"></video></div>
+          <div class="screen"><span class="screen-tag"><code>fill_egg_holder</code> · 219 s · 1×</span><video controls playsinline preload="none" poster="webpage/assets/poster/real_uncut_egg.jpg" src="webpage/assets/video/real_uncut/egg_uncut.mp4"></video></div>
+        </div>
+        <p class="table-cap">One uncut trial per task, played at real speed from a single camera; these are the times of Tab. 7. The 30 trials above can be played at 4× or at real speed (1×), with all three cameras.</p>
+      </div></details>
+      <details class="more"><summary><span class="mt">Speed on the real robot</span><span class="md">14.8×, 8.1× and 14.7× faster than estimated direct VLM control.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in prose">
+        <p><b>Speed on the real robot.</b> Direct VLM control was not run on the real robot; its time is estimated from our simulated episodes at one VLM call per 5 steps and ≈25 s per call (1475 s, 1110 s, 3225 s). In simulation, where the VLM still drives the final arm reset, the measured speed-up is 1.9× (Tab. 6).</p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== BUILDS -->
+<section id="builds" class="band light from-dark" data-nav="light">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">05 · Build speed</div>
+      <h2>Built by the agent, in hours</h2>
+      <p class="lead">An unmodified coding agent plus a plain-text method note. No code, checkpoint or tool is given: the agent writes or trains every component.</p>
+    </header>
+    <figure class="bcl-fig reveal">
+      <div class="bcl-head"><b><code>insert_key</code>, built from scratch</b><span>success of each frozen version on official seed 1</span></div>
+      <svg class="bc bc--light" viewBox="0 0 640 300" role="img" aria-label="insert_key build from scratch: seed-1 success of each frozen version over wall-clock hours"><line x1="64" x2="620" y1="262.0" y2="262.0" class="bc-grid"/><text x="54" y="267.0" text-anchor="end" class="bc-ax">0%</text><line x1="64" x2="620" y1="203.0" y2="203.0" class="bc-grid"/><text x="54" y="208.0" text-anchor="end" class="bc-ax">25%</text><line x1="64" x2="620" y1="144.0" y2="144.0" class="bc-grid"/><text x="54" y="149.0" text-anchor="end" class="bc-ax">50%</text><line x1="64" x2="620" y1="85.0" y2="85.0" class="bc-grid"/><text x="54" y="90.0" text-anchor="end" class="bc-ax">75%</text><line x1="64" x2="620" y1="26.0" y2="26.0" class="bc-grid"/><text x="54" y="31.0" text-anchor="end" class="bc-ax">100%</text><text x="64.0" y="286" text-anchor="middle" class="bc-ax">0 h</text><text x="175.2" y="286" text-anchor="middle" class="bc-ax">2 h</text><text x="286.4" y="286" text-anchor="middle" class="bc-ax">4 h</text><text x="397.6" y="286" text-anchor="middle" class="bc-ax">6 h</text><text x="508.8" y="286" text-anchor="middle" class="bc-ax">8 h</text><text x="620.0" y="286" text-anchor="middle" class="bc-ax">10 h</text><line x1="64" x2="620" y1="186.5" y2="186.5" class="bc-base"/><text x="616" y="206.5" text-anchor="end" class="bc-bl">best leaderboard entry · 32.0%</text><circle cx="64.0" cy="262.0" r="5" class="bc-start"/><text x="72.0" y="252.0" class="bc-ax">start: nothing built · Astra alone 0%</text><polyline points="180.8,141.9 219.7,98.9 264.2,103.2 314.2,47.5 469.9,43.2 492.1,43.2 508.8,39.0 531.0,47.5 592.2,39.0" class="bc-line"/><g class="bc-pt"><circle cx="180.8" cy="141.9" r="5" class="bc-dot"/><circle cx="180.8" cy="141.9" r="14" fill="transparent"><title>v1 · 2.1 h · 50.9% on seed 1 — classical localizers, stages chained by scripts</title></circle></g><g class="bc-pt"><circle cx="219.7" cy="98.9" r="5" class="bc-dot"/><circle cx="219.7" cy="98.9" r="14" fill="transparent"><title>v2 · 2.8 h · 69.1% on seed 1 — VLM sequences the tools; learned key-tip localizer</title></circle></g><g class="bc-pt"><circle cx="264.2" cy="103.2" r="5" class="bc-dot"/><circle cx="264.2" cy="103.2" r="14" fill="transparent"><title>v3 · 3.6 h · 67.3% on seed 1 — regrasp before insertion; second servo near the lock</title></circle></g><g class="bc-pt"><circle cx="314.2" cy="47.5" r="7" class="bc-key"/><circle cx="314.2" cy="47.5" r="14" fill="transparent"><title>v4 · 4.5 h · 90.9% on seed 1 — lower lift after the grasp</title></circle></g><g class="bc-pt"><circle cx="469.9" cy="43.2" r="5" class="bc-dot"/><circle cx="469.9" cy="43.2" r="14" fill="transparent"><title>v5 · 7.3 h · 92.7% on seed 1 — visual closed loop at the handover; slip detection</title></circle></g><g class="bc-pt"><circle cx="492.1" cy="43.2" r="5" class="bc-dot"/><circle cx="492.1" cy="43.2" r="14" fill="transparent"><title>v6 · 7.7 h · 92.7% on seed 1 — key-tip localizer v5; larger servo correction</title></circle></g><g class="bc-pt"><circle cx="508.8" cy="39.0" r="5" class="bc-dot"/><circle cx="508.8" cy="39.0" r="14" fill="transparent"><title>v7 · 8.0 h · 94.5% on seed 1 — slow press until the key is seated</title></circle></g><g class="bc-pt"><circle cx="531.0" cy="47.5" r="5" class="bc-dot"/><circle cx="531.0" cy="47.5" r="14" fill="transparent"><title>v8 · 8.4 h · 90.9% on seed 1 — back off and re-press when jammed</title></circle></g><g class="bc-pt"><circle cx="592.2" cy="39.0" r="5" class="bc-dot"/><circle cx="592.2" cy="39.0" r="14" fill="transparent"><title>v9 · 9.5 h · 94.5% on seed 1 — key-ring localizer to detect slip</title></circle></g><text x="190.8" y="163.9" class="bc-lab">v1 · 2.1 h · 50.9%</text><text x="308.2" y="31.5" text-anchor="middle" class="bc-lab bc-lab--k">v4 · 4.5 h · 90.9%</text><text x="508.8" y="25.0" text-anchor="middle" class="bc-lab">v7 · 8.0 h · 94.5%</text></svg>
+      <figcaption class="bcl-cap">Each point is one version the agent froze and had tested once on the 55 layouts of official seed 1; hover a point to see what changed. The first version (2.1 h) chains classical localizers with scripts and reaches 50.9%. Replacing them with a learned key-tip localizer and letting the VLM sequence the tools gives 69.1%; lowering the lift after the grasp gives 90.9% at 4.5 h, already 2.8× the best leaderboard entry (32.0%). Visual closed-loop handover, slip detection and a slow seating press bring it to 94.5% at 8.0 h. No human intervened. Full list of versions below.</figcaption>
+    </figure>
+        <div class="cards reveal">
+      <div class="card card--outer"><h4><code>insert_key</code></h4><span class="big">90.9% · 4.5 h</span><p>No human intervention. 94.5% after 8.0 h.</p></div>
+      <div class="card card--outer"><h4><code>plug_in_charger</code></h4><span class="big">94.5% · 7.1 h</span><p>Official seed 1. One human intervention.</p></div>
+      <div class="card card--outer"><h4><code>hang_mugs</code></h4><span class="big">52.0 / 32.0% · 12.8 h</span><p>No human intervention. Base / random layouts.</p></div>
+      <div class="card card--outer"><h4><code>fill_egg_holder</code></h4><span class="big">46.0% · 3.0 h</span><p>No human intervention. 47.6% after 12.1 h.</p></div>
+    </div>
+    <p class="table-cap">Wall-clock time from the start of the build to the reported version. Each build has a 72 h budget and starts with an empty experience library; the agent samples its own development layouts, and every frozen version is tested once on official layouts it never develops on.</p>
+
+    <figure class="wide reveal big-fig fig-mid">
+      <div class="figure-frame"><img src="webpage/assets/img/outer_harness.jpg" alt="The complete outer harness: an unmodified coding agent and the plain text it reads" loading="lazy"></div>
+      <figcaption><span class="fig-label">The complete outer harness.</span> A 78-line method note, 23 lines of rules, a site file, and a watchdog that only restarts the session.</figcaption>
+    </figure>
+    <div class="note-call"><b>RGB-only deployment.</b> Simulator state is used only for training and scoring; the deployed harness reads the three RGB cameras and proprioception.</div>
+
+    <div class="more-list">
+      <details class="more"><summary><span class="mt">Versions of the <code>insert_key</code> build</span><span class="md">Nine frozen versions over 9.5 h, each tested once on official seed 1: from 50.9% (classical localizers) to 94.5%.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+        <div class="table-wrap">
+          <table class="td-wrap">
+            <thead><tr><th>Ver.</th><th>Time</th><th>Seed-1 SR</th><th>Main change</th></tr></thead>
+            <tbody>
+              <tr><td>v1</td><td>2.1 h</td><td>50.9</td><td>classical localizers, stages chained by scripts</td></tr>
+              <tr><td>v2</td><td>2.8 h</td><td>69.1</td><td>VLM sequences the tools; learned key-tip localizer</td></tr>
+              <tr><td>v3</td><td>3.6 h</td><td>67.3</td><td>regrasp before insertion; second servo near the lock</td></tr>
+              <tr><td>v4</td><td>4.5 h</td><td>90.9</td><td>lower lift after the grasp (also 96.4 on official seed 2)</td></tr>
+              <tr><td>v5</td><td>7.3 h</td><td>92.7</td><td>visual closed loop at the handover; slip detection and re-insertion</td></tr>
+              <tr><td>v6</td><td>7.7 h</td><td>92.7</td><td>key-tip localizer v5; larger servo correction</td></tr>
+              <tr class="ours"><td>v7</td><td>8.0 h</td><td>94.5</td><td>slow press until the key is seated; hold after the turn</td></tr>
+              <tr><td>v8</td><td>8.4 h</td><td>90.9</td><td>back off and re-press when jammed in the lock</td></tr>
+              <tr><td>v9</td><td>9.5 h</td><td>94.5</td><td>key-ring localizer (wrist) to detect slip during insertion</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-cap">Each version tested once on official seed 1 (%).</p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== METHOD -->
+<section id="method" class="band light" data-nav="light">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">06 · Method</div>
+      <h2>A harness that builds a harness</h2>
+      <p class="lead">The <strong>inner harness</strong> is what gets deployed: a frozen VLM (Astra) that calls a skill for each stage and checks the outcome in new images. The <strong>outer harness</strong>, a coding agent (Claude), builds it in simulation: <em>roll out</em>, <em>localize</em> the first failing stage, <em>revise</em> that stage in code or in weights.</p>
+    </header>
+    <figure class="wide reveal">
+      <div class="figure-frame"><img src="webpage/assets/img/pipeline.jpg" alt="Overview of Harness²: training in simulation (rollout, localize failure, revise) and frozen deployment in simulation and on the real robot." loading="lazy"></div>
+      <figcaption><span class="fig-label">Fig. 2 (from the paper).</span> The outer harness builds the inner harness in simulation; the inner harness is frozen and deployed in simulation and on the real robot. Click to enlarge.</figcaption>
+    </figure>
+
+    <h3 id="failure-modes">Two ways a VLM fails at fine manipulation</h3>
+    <div class="prose"><p>With only a motion tool, Astra solves none of the eight tasks. Each failing stage is one of two kinds:</p></div>
+    <div class="cards reveal">
+      <div class="card card--inner">
+        <h4>Control-limited stage</h4>
+        <span class="big">→ VLA skill</span>
+        <p>The VLM picks the right action but cannot execute it: at tens of seconds per call, grasping and insertion run open loop. A π0.5 student runs the stage at 25 Hz.</p>
+      </div>
+      <div class="card card--blue">
+        <h4>Perception-limited stage</h4>
+        <span class="big">→ visual localizer</span>
+        <p>The VLM misjudges the offset by centimeters; the plug needs ≈2 mm. A keypoint localizer returns it to 0.5 mm.</p>
+      </div>
+    </div>
+
+    <h3 id="inner">Inner harness: skills in weights and in code</h3>
+    <div class="kinds reveal">
+      <div class="kind kind--vla"><b>VLA skills</b><span>weights</span><p>One π0.5 student conditioned on the stage instruction: a chunk of H = 50 joint actions from three cameras and proprioception, first h = 5 executed, then re-predicted.</p></div>
+      <div class="kind kind--loc"><b>Visual localizers</b><span>weights</span><p>Return the metric quantity a stage must control, with a validity flag. They never move the robot.</p></div>
+      <div class="kind kind--code"><b>Scripts</b><span>code</span><p>Rules the VLM applied identically in every episode, compiled by the outer agent to run at the control rate.</p></div>
+    </div>
+    <p class="hint">Click a stage to see it run in an official evaluation episode, who runs it, and why. Without a click the video plays the stages in order.</p>
+    <div id="chainv" class="chainv"></div>
+
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>Task</th><th style="color:var(--inner)">VLA skills</th><th style="color:var(--blue)">Visual localizers</th><th style="color:var(--code)">Scripts</th></tr></thead>
+        <tbody>
+          <tr><td><code>plug_in_charger</code></td><td>grasp, carry, handover</td><td>KPNet + PnP (wrist)</td><td>—</td></tr>
+          <tr><td><code>insert_key</code></td><td>grasp–lift, handover</td><td>templates (head); KPNet + PnP (wrist)</td><td>carry, insert–turn</td></tr>
+          <tr><td><code>insert_tubes</code></td><td>—</td><td>KPNet (wrist); SegNet</td><td>funnel insert</td></tr>
+          <tr><td><code>fill_egg_holder</code></td><td>—</td><td>KPNet (head, wrist); classifier</td><td>grasp</td></tr>
+          <tr><td><code>store_tools_in_toolbox</code></td><td>grasp, place</td><td>SegNet (head); KPNet (in-hand)</td><td>—</td></tr>
+          <tr><td><code>pack_objects_into_boxes</code></td><td>grasp, place</td><td>KPNet (wrist); SegNet</td><td>lid close</td></tr>
+          <tr><td><code>hang_mugs</code></td><td>grasp, hang</td><td>KPNet (wrist)</td><td>—</td></tr>
+          <tr><td><code>organize_table</code></td><td>grasp, place</td><td>SegNet (head)</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-cap"><b>Tab. 1.</b> Inner harnesses built by the outer agent. The VLM sequences all skills and executes any stage not listed. Three interface rules keep the VLM in charge of decisions: a skill returns what it observed, never a success verdict; a skill card describes the skill but contains no task plan; and a skill whose precondition is violated refuses to act instead of guessing.</p>
+
+    <div class="more-list">
+      <details class="more"><summary><span class="mt">Guarded visual servo</span><span class="md">Correct the measured offset at a fixed height; descend only inside a funnel around the target (Eq. 1–2).</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+        <div class="prose"><p><b>Guarded visual servo.</b> For fine alignment, the compiled rule corrects the measured offset <i>δ<sub>t</sub></i> at a fixed height and descends only inside a funnel around the target; after a failed insertion the arm retracts and re-measures:</p></div>
+        <div class="eq">g<sub>t</sub> <span class="up">=</span> <b class="up">1</b>[ ‖δ<sup>xy</sup><sub>t</sub>‖ &lt; ε<sub>xy</sub> <span class="up">∧</span> |δ<sup>yaw</sup><sub>t</sub>| &lt; ε<sub>yaw</sub> ], &nbsp;&nbsp; Δ<b class="up">p</b><sub>t</sub> <span class="up">=</span> −K δ<sup>xy,yaw</sup><sub>t</sub> − g<sub>t</sub> v<sub>z</sub> <b class="up">e</b><sub>z</sub><span class="n">(1)–(2)</span></div>
+      </div></details>
+      
+    </div>
+
+    <h3 id="outer">Outer harness: probe, build, revise</h3>
+    <div class="prose"><p>An episode succeeds only if every stage does (<i>P</i> = ∏<sub><i>i</i></sub> <i>p<sub>i</sub></i>), so the agent always fixes the first failing stage.</p></div>
+
+    <div id="loop" class="loop">
+      <div class="loop__fig">
+      <svg viewBox="0 0 340 340" role="img" aria-label="Outer-harness loop: decompose, allocate, roll out, localize, revise">
+        <circle class="loop__ring" cx="170" cy="170" r="122" fill="none" stroke="var(--outer)" stroke-width="2" stroke-dasharray="6 8" opacity="0.5"><animateTransform attributeName="transform" type="rotate" from="0 170 170" to="360 170 170" dur="18s" repeatCount="indefinite"/></circle>
+        <circle cx="170" cy="170" r="58" fill="var(--outer-soft)"/>
+        <text x="170" y="164" text-anchor="middle" font-size="15" font-weight="600" fill="var(--outer)">Claude</text>
+        <text x="170" y="183" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">outer harness</text>
+        <g class="loop__node" transform="translate(170,48)"><circle r="40" fill="var(--card-solid)" stroke="var(--outer)" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">decompose</text></g>
+        <g class="loop__node" transform="translate(286,132)"><circle r="40" fill="var(--card-solid)" stroke="var(--outer)" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">allocate</text></g>
+        <g class="loop__node" transform="translate(242,268)"><circle r="40" fill="var(--card-solid)" stroke="var(--outer)" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">roll out</text></g>
+        <g class="loop__node" transform="translate(98,268)"><circle r="40" fill="var(--card-solid)" stroke="var(--outer)" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">localize</text></g>
+        <g class="loop__node" transform="translate(54,132)"><circle r="40" fill="var(--card-solid)" stroke="var(--outer)" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">revise</text></g>
+      </svg>
+        <div class="loop__back">↺ repeated until every stage passes its gate · click a step</div>
+      </div>
+      <div class="loop__text">
+        <div data-pane="0"><h4><span class="loop__n">Step 1 of 5</span>Decompose</h4><p>From the task config, scoring code and VLM failures, split the task into stages with success predicates and step budgets.</p></div>
+        <div data-pane="1" hidden><h4><span class="loop__n">Step 2 of 5</span>Allocate (takeover probe)</h4><p>Swap the student in for the teacher on one stage: if the chain still succeeds → VLA skill; if not → visual localizer (plug alignment: 0/28).</p></div>
+        <div data-pane="2" hidden><h4><span class="loop__n">Step 3 of 5</span>Roll out</h4><p>Run the inner harness on self-sampled training layouts; official layouts are for testing only.</p></div>
+        <div data-pane="3" hidden><h4><span class="loop__n">Step 4 of 5</span>Localize failure</h4><p>Find the first stage below the gate: <i>i</i>* = min{ <i>i</i> : <i>p̂<sub>i</sub></i> &lt; <i>γ</i> }.</p></div>
+        <div data-pane="4" hidden><h4><span class="loop__n">Step 5 of 5</span>Revise</h4><p>Fix it by cause; accept only paired improvements and write what worked to the experience library.</p>
+          <div class="causes">
+            <div class="cause"><b>coverage</b>missing training states → resample and retrain</div>
+            <div class="cause"><b>program</b>script bug → edit code</div>
+            <div class="cause"><b>interface</b>VLM misuses a working skill → change the skill card</div>
+            <div class="cause"><b>allocation</b>wrong skill type → re-probe</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose"><p><b>Experience library.</b> Whatever worked is written down, keyed by stage type: stage recipes, failure–fix pairs, checkpoints and engineering lessons. A later task starts from it — <code>insert_key</code> reused the insertion recipe of <code>plug_in_charger</code> — while the builds from scratch above start with it empty.</p></div>
+  </div>
+</section>
+
+<!-- ======================================================== ANALYSIS -->
+<section id="analysis" class="band light" data-nav="light">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">07 · Analysis</div>
+      <h2>Analysis</h2>
+    </header>
+    <h3 style="margin-top:0">Takeover probe: control-limited vs. perception-limited</h3>
+    <div class="prose"><p>The student completes grasp, carry and handover (20/28) but no alignment (0/28): it reaches 4–9 mm of the outlet, descends, and hits the strip.</p></div>
+    <div class="probe reveal">
+      <div class="probe-row"><span class="probe-l">S1–S3 <b>Teacher</b> · S4–S5 <b>Teacher</b></span><div class="hbar__track"><div class="hbar__fill probe-ok" data-w="100"></div></div><span class="hbar__v">28/28</span></div>
+      <div class="probe-row"><span class="probe-l">S1–S3 <b class="t-inner">Student</b> · S4–S5 <b>Teacher</b></span><div class="hbar__track"><div class="hbar__fill probe-ok" data-w="71.4"></div></div><span class="hbar__v">20/28</span></div>
+      <div class="probe-row"><span class="probe-l">S1–S3 <b>Teacher</b> · S4–S5 <b class="t-inner">Student</b></span><div class="hbar__track"><div class="hbar__fill probe-ok" data-w="0"></div></div><span class="hbar__v"><b>0/28</b></span></div>
+    </div>
+    <p class="table-cap"><b>Tab. 4.</b> Full-chain success on 14 handover layouts × 2 when the π0.5 student replaces the privileged teacher on S1–S3 or on S4–S5. Rows 2–3 use an earlier student (25/28 handover).</p>
+
+    <div class="more-list"> <details class="more"><summary><span class="mt">Second task: <code>insert_key</code></span><span class="md">Same split on the insertion stage of <code>insert_key</code>: student 3/32, teacher 26/28.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in"><div class="prose"><p><b>Takeover probe on <code>insert_key</code>.</b> A π0.5 student distilled from 1471 teacher demonstrations of the insertion stage, with the recipe of Tab. 4, succeeds on 3/32 held-out layouts, against 26/28 for the teacher. Harness² assigns this stage to a keypoint localizer; without it, <code>insert_key</code> drops from 95.2% to 3.6%.</p></div></div></details> <details class="more"><summary><span class="mt">Is it just the frozen vision encoder?</span><span class="md">No: unfreezing the encoder lowers handover completion on <code>insert_key</code> and does not fix alignment on <code>plug_in_charger</code>.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in prose">
+        <p><b>Is it just the frozen vision encoder?</b> No: unfreezing it drops <code>insert_key</code> handovers from 90 to 35 of 100 and leaves plug alignment at 2–3 of 28.</p>
+      </div></details>
+    </div>
+
+    <h3 id="efficiency">Deployment efficiency</h3>
+    <div class="prose"><p>Direct control: one VLM call per 5 steps, 33 min per episode, 0% success. Harness²: one skill call runs a whole stage.</p></div>
+    <div class="hbars">
+      <div class="hbar"><span>Astra direct · VLM calls</span><div class="hbar__track"><div class="hbar__fill" data-w="100" style="background:var(--c-astra)"></div></div><span class="hbar__v">80</span></div>
+      <div class="hbar hbar--ours"><span>Harness² · VLM calls</span><div class="hbar__track"><div class="hbar__fill" data-w="38.75"></div></div><span class="hbar__v">31</span></div>
+      <div class="hbar"><span>Astra direct · time (s)</span><div class="hbar__track"><div class="hbar__fill" data-w="100" style="background:var(--c-astra)"></div></div><span class="hbar__v">1956</span></div>
+      <div class="hbar hbar--ours"><span>Harness² · time (s)</span><div class="hbar__track"><div class="hbar__fill" data-w="53.6"></div></div><span class="hbar__v">1049</span></div>
+    </div>
+    <p class="table-cap"><b>Tab. 6.</b> Median per episode on <code>plug_in_charger</code> (direct control 15 episodes, 0%; Harness² 165 episodes, 96.4%). Most of our remaining time is the final arm reset, still driven by the VLM.</p>
+  </div>
+</section>
+
+<!-- =========================================================== BUILD -->
+<section id="build" class="band light" data-nav="light">
+  <div class="wrap">
+    <header class="sh">
+      <div class="kicker">08 · Training the tools</div>
+      <h2>Training the tools</h2>
+      <p class="lead">Every skill in weights is trained by the outer agent and accepted only when its stage passes the gate.</p>
+    </header>
+
+    <div class="cards cards--3 reveal">
+      <a class="card card--outer card--link" href="#teacher"><h4>1 · Privileged teacher</h4><span class="big">chunked TD3 + anchor</span><p>State-based RL per stage in an Isaac Lab replica aligned with the native simulator, starting from states the previous stage really reaches.</p></a>
+      <a class="card card--inner card--link" href="#student"><h4>2 · Student</h4><span class="big">chunk-level DAgger → π0.5</span><p>All accepted teachers distilled into one RGB-only π0.5 student, conditioned on the stage instruction.</p></a>
+      <a class="card card--blue card--link" href="#kpnet"><h4>3 · Keypoint localizer</h4><span class="big">KPNet + PnP</span><p>11.5 M-parameter keypoint network on the wrist camera, labeled from CAD keypoints and simulator poses.</p></a>
+    </div>
+
+    <div class="more-list">
+      <details class="more" id="teacher"><summary><span class="mt">Privileged teachers: chunked TD3 with an anchor</span><span class="md">Potential-based reward, chunk critic and anchored actor loss (Eq. 5–7); two anchor phases.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+    <div class="prose">
+      <p>RL in an Isaac Lab replica aligned with the native simulator, starting from states the previous stage really reaches. Potential-based reward:</p>
+    </div>
+    <div class="eq">r<sub>t</sub> <span class="up">=</span> α (Φ<sub>t</sub> − Φ<sub>t−1</sub>) − c + r<sup>term</sup><sub>t</sub><span class="n">(5)</span></div>
+    <div class="prose"><p>Twin critics on chunks of C = 5 actions:</p></div>
+    <div class="eq">y<sub>t</sub> <span class="up">=</span> Σ<sub>k=0</sub><sup>C−1</sup> γ<sup>k</sup> r<sub>t+k</sub> + γ<sup>C</sup> min<sub>j=1,2</sub> Q<sub>φ′<sub>j</sub></sub>( s<sub>t+C</sub>, π<sub>θ′</sub>(s<sub>t+C</sub>) + ε )<span class="n">(6)</span></div>
+    <div class="prose"><p>Actor loss anchored to a policy π̄:</p></div>
+    <div class="eq">ℒ<sub>actor</sub>(θ) <span class="up">=</span> 𝔼<sub>s</sub>[ − <span class="frac"><span>Q<sub>φ</sub>(s, π<sub>θ</sub>(s))</span><span>𝔼|Q<sub>φ</sub>|</span></span> + λ ‖π<sub>θ</sub>(s) − π̄(s)‖² ]<span class="n">(7)</span></div>
+    <div class="cards reveal">
+      <div class="card card--outer"><h4>Phase 1 · reference anchor</h4><p>π̄ = a rule-based reference controller, evaluated online; λ decays from 50 to 5.</p></div>
+      <div class="card card--outer"><h4>Phase 2 · best-policy anchor</h4><p>On a plateau, π̄ = the best policy so far (λ = 30).</p></div>
+    </div>
+      </div></details>
+      <details class="more" id="student"><summary><span class="mt">Student distillation: chunk-level DAgger into π0.5</span><span class="md">Teacher/student mixing per 5-step chunk, aggregated data, action expert trained from the base checkpoint (Eq. 8).</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+    <div class="prose"><p>All accepted teachers are distilled into one RGB-only π0.5 student, with data aggregated over iterations:</p></div>
+    <div class="eq">𝒟<sub>k+1</sub> <span class="up">=</span> 𝒟<sub>k</sub> ∪ { ( o<sub>t</sub>, π*(s<sub>t</sub>) ) }<sub>t ∼ β<sub>k</sub>π* + (1−β<sub>k</sub>) π̂<sub>k</sub></sub><span class="n">(8)</span></div>
+    <div class="prose"><p>Teacher and student mix per 5-step chunk (β = 1, 0.5, 0.3, 0.1, 0). Only the action expert (≈430 M) is trained, on 4 H200 GPUs.</p></div>
+      </div></details>
+      <details class="more" id="kpnet"><summary><span class="mt">Keypoint localizer</span><span class="md">Network, training, and why the wrist camera: 3 px of noise is 0.9 mm there, 1 px is ≈15 mm on the head camera.</span><span class="chev" aria-hidden="true"></span></summary><div class="more-in">
+    <div class="cards cards--3 reveal">
+      <div class="card card--blue"><h4>Network</h4><p>ResNet-18 + FPN decoder, 640×480 input, heatmaps + visibility; 11.5 M parameters.</p></div>
+      <div class="card card--blue"><h4>Training</h4><p>L1 on visible keypoints + BCE on visibility; labels from CAD and simulator poses.</p></div>
+      <div class="card card--blue"><h4>Why the wrist camera</h4><p>3 px of noise is 0.9 mm on the wrist camera; 1 px is ≈15 mm on the head camera.</p></div>
+    </div>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ PROTOCOL + LIMITATIONS -->
+<section id="protocol" class="band light" data-nav="light">
+  <div class="wrap">
+    <div class="two-col">
+      <div>
+        <header class="sh sh--sm"><div class="kicker">09</div><h2>Evaluation protocol</h2></header>
+        <div class="prose">
+          <ul>
+            <li><b>Tasks.</b> Eight RoboDojo tasks fixed in advance: the five hardest on the leaderboard of 2 Nov 2026 and three insertion tasks.</li>
+            <li><b>Layouts.</b> Official seeds 0–2, 55 layouts each, never used for development. Official layouts are run only after a version is frozen, and their results are not returned to the agent; success on seed 1, on which every version of the builds from scratch is tested, does not differ significantly from seeds 0 and 2 (Fisher p ≥ 0.36).</li>
+            <li><b>Metric.</b> Native success on the first attempt; timeouts, refusals and reset failures count as failures.</li>
+            <li><b>Models.</b> Deployed VLM: GPT-6 Astra. Outer agent: Claude Opus 5.5.</li>
+          </ul>
+        </div>
+      </div>
+      <div id="limitations">
+        <header class="sh sh--sm"><div class="kicker">10</div><h2>Limitations</h2></header>
+        <div class="prose">
+          <ul>
+            <li>Needs a task simulator and object CAD models.</li>
+            <li>Localizers are object-specific; stages left to the VLM run at VLM speed.</li>
+            <li>Real-robot evaluation: three tasks, ten trials each.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer"><span class="brand">Harness<sup>2</sup></span><span>Harness² project page · self-contained, no network requests.</span></footer>
+
+<script src="webpage/assets/js/data.js"></script>
+<script>(() => { const HD = new Set(["sim/egg_01_basket-left_eggs-square_s2L9.mp4", "sim/egg_02_basket-right_eggs-diamond_s2L16.mp4", "sim/egg_03_basket-left-far_eggs-clustered_s0L40.mp4", "sim/egg_04_basket-right_eggs-ring_s0L32.mp4", "sim/plug_01_opposite_left-arm_far_s0L2.mp4", "sim/plug_02_opposite_right-arm_near_s0L6.mp4", "sim/plug_03_same-side_left-arm_near_s1L16.mp4", "sim/plug_04_same-side_right-arm_far_s2L30.mp4", "sim/plug_05_opposite_left-arm_near_rot-24deg_s0L51.mp4", "sim/plug_06_same-side_right-arm_near_rot-28deg_s2L13.mp4", "sim/store_tools_01_box-left_s0L2.mp4", "sim/store_tools_02_box-center-far_tools-spread_s0L30.mp4", "sim/store_tools_03_box-center_s1L14.mp4", "sim/store_tools_04_box-right_s0L31.mp4", "tools/plug_01_opposite_left-arm_far_s0L2_kpnet-pnp.mp4", "tools/plug_02_opposite_right-arm_near_s0L6_kpnet-pnp.mp4", "tools/plug_04_same-side_right-arm_far_s2L30_kpnet-pnp.mp4", "tools/plug_05_opposite_left-arm_near_rot-24deg_s0L51_kpnet-pnp.mp4", "tools/plug_06_same-side_right-arm_near_rot-28deg_s2L13_kpnet-pnp.mp4", "tools/store_tools_01_box-left_s0L2_seg-kpnet.mp4", "tools/store_tools_02_box-center-far_tools-spread_s0L30_seg-kpnet.mp4", "tools/store_tools_03_box-center_s1L14_seg-kpnet.mp4", "tools/store_tools_04_box-right_s0L31_seg-kpnet.mp4"]); const fix = (o) => { if (Array.isArray(o)) return o.forEach(fix); if (o && typeof o === "object") for (const k in o) { const v = o[k]; if (typeof v === "string") { const m = v.match(/^webpage\/assets\/video\/(sim|tools)\/(.+\.mp4)$/); if (m && HD.has(m[1] + "/" + m[2])) o[k] = "hd/" + m[1] + "/" + m[2]; } else fix(v); } }; fix(H2); })();</script>
+<script>(H2.pi05Tasks || []).forEach((t) => t.trials.forEach((tr) => { tr.ok = null; }));</script>
+<script src="webpage/assets/js/site.js"></script>
+<script>
+/* first screen: load and play a clip only while it is on screen */
+(() => {
+  const vids = [...document.querySelectorAll("#glance video[data-lazy]")];
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.getAttribute("src")) { v.src = v.dataset.lazy; } v.play().catch(() => {}); }
+    else if (!v.paused) v.pause();
+  }), { rootMargin: "120px 0px" });
+  vids.forEach((v) => io.observe(v));
+  /* keep the contents rail hidden while the first screen is in view */
+  const g = document.getElementById("glance"), ol = document.getElementById("outline");
+  const tick = () => { if (ol) ol.classList.toggle("in-glance", g.getBoundingClientRect().bottom > innerHeight * 0.35); };
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+})();
+</script>
+<script>
+/* inner harness: stage chain with the stage playing in an evaluation episode */
+(() => {
+  const host = document.getElementById("chainv");
+  if (!host || !window.H2 || !H2.chains) return;
+  const TOOL = "hd/tools/plug_01_opposite_left-arm_far_s0L2_kpnet-pnp.mp4";
+  const PSIM = "hd/sim/plug_01_opposite_left-arm_far_s0L2.mp4";
+  const KSIM = "webpage/assets/video/sim/insert_key_S0-L00.mp4";
+  /* [src, t0, t1] per stage, read from the tool log / frames of these episodes */
+  const SEG = {
+    plug: [[TOOL, 0, 1.4], [TOOL, 1.4, 3.2], [TOOL, 3.2, 5.4], [TOOL, 5.4, 8.2], [TOOL, 8.2, 10.2], [PSIM, 9.6, 12.84]],
+    key: [[KSIM, 0, 3.2], [KSIM, 3.2, 6.4], [KSIM, 6.4, 9.6], [KSIM, 9.6, 11.2], [KSIM, 11.2, 19.6]],
+  };
+  const EP = {
+    plug: "Official seed 0, layout 2 (opposite-side, far). S1–S5: the deployed tool overlay — the active tool and, from S4 on, every KPNet + PnP reading Astra receives. S6: plain cameras.",
+    key: "Official seed 0, layout 0. Head, left-wrist and right-wrist cameras, played at 0.5× speed.",
+  };
+  const TAGC = { vla: "tag--vla", loc: "tag--loc", code: "tag--code", vlm: "tag--vlm" };
+  const mk = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  const pills = mk("div", "pills");
+  const group = mk("div", "pill-group"); group.append(mk("div", "pill-group__label", "Inner harness of"), pills);
+  const row = mk("div", "chain__row");
+  const body = mk("div", "chainv-body");
+  const vbox = mk("div", "chainv-vid");
+  const video = mk("video"); video.muted = true; video.playsInline = true; video.preload = "none";
+  const bar = mk("div", "chainv-bar"), cap = mk("div", "chainv-cap");
+  vbox.append(video, bar, cap);
+  const right = mk("div"); const detail = mk("div", "chain__detail"), note = mk("div", "chainv-note");
+  right.append(detail, note);
+  body.append(vbox, right);
+  host.append(group, row, body);
+  let key = "plug", cur = 0, auto = true, visible = false;
+  const seg = () => SEG[key][cur];
+  const paint = () => {
+    const c = H2.chains[key], st = c.stages[cur];
+    [...row.children].forEach((x, j) => x.classList.toggle("is-on", j === cur));
+    [...bar.children].forEach((x, j) => { x.classList.toggle("on", j === cur); x.firstChild.style.width = j < cur ? "100%" : "0"; });
+    detail.innerHTML = `<b>${st.id} · ${st.name}.</b> ${st.text}`;
+    cap.innerHTML = `<b>${st.id} · ${st.name}</b> — ${EP[key]}`;
+  };
+  const go = (k) => {
+    cur = k; paint();
+    const [src, t0] = seg();
+    if (!video.getAttribute("src") || !video.src.endsWith(src)) { video.src = src; }
+    const start = () => { try { video.currentTime = t0; } catch (e) {} if (visible) video.play().catch(() => {}); };
+    if (video.readyState >= 1) start(); else video.addEventListener("loadedmetadata", start, { once: true });
+  };
+  video.addEventListener("timeupdate", () => {
+    const [, t0, t1] = seg();
+    const b = bar.children[cur]; if (b) b.firstChild.style.width = Math.max(0, Math.min(100, (video.currentTime - t0) / (t1 - t0) * 100)) + "%";
+    if (video.currentTime >= t1 - 0.05) {
+      if (auto) go((cur + 1) % SEG[key].length); else { video.currentTime = t0; }
+    }
+  });
+  video.addEventListener("ended", () => { if (auto) go((cur + 1) % SEG[key].length); else go(cur); });
+  const show = (k) => {
+    key = k; const c = H2.chains[k];
+    row.innerHTML = ""; bar.innerHTML = "";
+    row.style.gridTemplateColumns = `repeat(${c.stages.length}, minmax(0, 1fr))`;
+    c.stages.forEach((s, j) => {
+      const d = mk("div", "stage", `<div class="stage__id">${s.id}</div><div class="stage__name">${s.name}</div>${s.tags.map((t) => `<span class="tag ${TAGC[t[0]]}">${t[1]}</span>`).join("")}`);
+      d.tabIndex = 0;
+      const pick = () => { auto = false; go(j); };
+      d.addEventListener("click", pick); d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      row.appendChild(d);
+      const seg = mk("i"); seg.appendChild(mk("b")); seg.title = `${s.id} · ${s.name}`; seg.addEventListener("click", pick); bar.appendChild(seg);
+    });
+    note.innerHTML = c.note;
+    auto = true; go(0);
+  };
+  Object.keys(H2.chains).forEach((k, i) => {
+    const b = mk("button", "pill pill--sm" + (i === 0 ? " is-on" : ""), `<code style="background:none;padding:0">${H2.chains[k].name}</code>`);
+    b.type = "button"; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", () => { [...pills.children].forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); show(k); });
+    pills.appendChild(b);
+  });
+  show("plug");
+  new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; if (visible) video.play().catch(() => {}); else video.pause(); }), { rootMargin: "100px 0px" }).observe(vbox);
+})();
+</script>
+</body>
+</html>
