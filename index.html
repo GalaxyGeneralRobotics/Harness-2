@@ -394,6 +394,7 @@ th, td { padding: 10px 13px; }
   <div class="nav-links">
     <a href="#glance">At a glance</a><a href="#overview">Video</a><a href="#results">Benchmark</a><a href="#sim-videos">Simulation</a><a href="#tools">Localizers</a><a href="#real">Real robot</a><a href="#builds">Build speed</a><a href="#method">Method</a><a href="#analysis">Analysis</a>
   </div>
+  <a class="nav-ax" href="https://arxiv.org/abs/2611.41846" target="_blank" rel="noopener">arXiv</a>
   <a class="nav-cta" href="#film">Watch the film</a>
 </div></div>
 
@@ -441,10 +442,12 @@ th, td { padding: 10px 13px; }
         <p class="tagline">Building Robotic Harness by VLM Harness for Fine-Grained Manipulation</p>
         <div class="btns">
           <a class="btn primary" href="#film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Film</a>
+          <a class="btn" href="https://arxiv.org/abs/2611.41846" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7h5M9 12h7M9 16h7"/></svg>arXiv</a>
           <a class="btn" href="#results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmark</a>
           <a class="btn" href="#sim-videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Simulation</a>
           <a class="btn" href="#real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor"/></svg>Real robot</a>
         </div>
+        <div class="affil" aria-label="Affiliations"><img class="seal" src="webpage/assets/img/logos/tsinghua.png" alt="Tsinghua University" title="Tsinghua University"><img class="seal" src="webpage/assets/img/logos/pku.png" alt="Peking University" title="Peking University"><img class="seal" src="webpage/assets/img/logos/beihang.png" alt="Beihang University" title="Beihang University"><img class="seal" src="webpage/assets/img/logos/tongji.png" alt="Tongji University" title="Tongji University"><img class="seal" src="webpage/assets/img/logos/sjtu.png" alt="Shanghai Jiao Tong University" title="Shanghai Jiao Tong University"><img class="wm" src="webpage/assets/img/logos/galbot.svg" alt="Galbot" title="Galbot"></div>
       </div>
       <div class="scrollcue" id="cue">Scroll<span></span></div>
 
@@ -1073,7 +1076,7 @@ th, td { padding: 10px 13px; }
   </div>
 </section>
 
-<footer class="footer"><span class="brand">Harness<sup>2</sup></span><span>Harness² project page · self-contained, no network requests.</span></footer>
+<footer class="footer"><span class="brand">Harness<sup>2</sup></span><span>Harness² project page · <a href="https://arxiv.org/abs/2611.41846" target="_blank" rel="noopener">arXiv:2611.41846</a></span></footer>
 
 <script src="webpage/assets/js/data.js"></script>
 <script>(() => { const HD = new Set(["sim/egg_01_basket-left_eggs-square_s2L9.mp4", "sim/egg_02_basket-right_eggs-diamond_s2L16.mp4", "sim/egg_03_basket-left-far_eggs-clustered_s0L40.mp4", "sim/egg_04_basket-right_eggs-ring_s0L32.mp4", "sim/plug_01_opposite_left-arm_far_s0L2.mp4", "sim/plug_02_opposite_right-arm_near_s0L6.mp4", "sim/plug_03_same-side_left-arm_near_s1L16.mp4", "sim/plug_04_same-side_right-arm_far_s2L30.mp4", "sim/plug_05_opposite_left-arm_near_rot-24deg_s0L51.mp4", "sim/plug_06_same-side_right-arm_near_rot-28deg_s2L13.mp4", "sim/store_tools_01_box-left_s0L2.mp4", "sim/store_tools_02_box-center-far_tools-spread_s0L30.mp4", "sim/store_tools_03_box-center_s1L14.mp4", "sim/store_tools_04_box-right_s0L31.mp4", "tools/plug_01_opposite_left-arm_far_s0L2_kpnet-pnp.mp4", "tools/plug_02_opposite_right-arm_near_s0L6_kpnet-pnp.mp4", "tools/plug_04_same-side_right-arm_far_s2L30_kpnet-pnp.mp4", "tools/plug_05_opposite_left-arm_near_rot-24deg_s0L51_kpnet-pnp.mp4", "tools/plug_06_same-side_right-arm_near_rot-28deg_s2L13_kpnet-pnp.mp4", "tools/store_tools_01_box-left_s0L2_seg-kpnet.mp4", "tools/store_tools_02_box-center-far_tools-spread_s0L30_seg-kpnet.mp4", "tools/store_tools_03_box-center_s1L14_seg-kpnet.mp4", "tools/store_tools_04_box-right_s0L31_seg-kpnet.mp4"]); const fix = (o) => { if (Array.isArray(o)) return o.forEach(fix); if (o && typeof o === "object") for (const k in o) { const v = o[k]; if (typeof v === "string") { const m = v.match(/^webpage\/assets\/video\/(sim|tools)\/(.+\.mp4)$/); if (m && HD.has(m[1] + "/" + m[2])) o[k] = "hd/" + m[1] + "/" + m[2]; } else fix(v); } }; fix(H2); })();</script>
