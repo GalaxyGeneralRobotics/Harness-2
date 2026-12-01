@@ -770,3 +770,7 @@ td.avg, th.avg { background: rgba(63, 120, 192, 0.07); }
   .affil .wm { height: 22px; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .hero .affil { opacity: 1; transform: none; transition: none; } }
+
+/* tagline on one line where it fits (2026-12-01) */
+@media (min-width: 1100px) { .hero .tagline { max-width: none; white-space: nowrap; } }
+@media (max-width: 1239px) { .nav-ax { display: none; } }
