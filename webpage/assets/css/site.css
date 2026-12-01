@@ -757,16 +757,16 @@ td.avg, th.avg { background: rgba(63, 120, 192, 0.07); }
 /* arXiv link + affiliation logos (2026-12-01) */
 .nav-ax { font: 600 13px var(--mono); letter-spacing: 0.04em; color: inherit; text-decoration: none; padding: 7px 12px; border: 1px solid currentColor; border-radius: 999px; opacity: 0.85; margin-right: 10px; }
 .nav-ax:hover { opacity: 1; }
-.affil { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 16px; margin-top: 28px; pointer-events: auto; }
-.affil .seal { width: 48px; height: 48px; padding: 3px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); object-fit: contain; }
-.affil .wm { height: 17px; width: auto; margin-left: 6px; filter: drop-shadow(0 1px 8px rgba(8, 11, 16, 0.7)); }
+.affil { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 28px; margin-top: 34px; pointer-events: auto; }
+.affil .seal { width: 96px; height: 96px; padding: 5px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); object-fit: contain; }
+.affil .wm { height: 34px; width: auto; margin-left: 8px; filter: drop-shadow(0 1px 8px rgba(8, 11, 16, 0.7)); }
 .hero .affil { opacity: 0; transform: translateY(16px); transition: opacity 1s ease, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .hero.is-revealed .affil { opacity: 1; transform: none; transition-delay: 0.95s; }
 .footer a { color: inherit; }
 @media (max-width: 760px) {
   .nav-ax { display: none; }
-  .affil { gap: 10px; margin-top: 20px; }
-  .affil .seal { width: 36px; height: 36px; padding: 2px; }
-  .affil .wm { height: 13px; margin-left: 2px; }
+  .affil { gap: 12px 10px; margin-top: 22px; }
+  .affil .seal { width: 60px; height: 60px; padding: 3px; }
+  .affil .wm { height: 22px; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .hero .affil { opacity: 1; transform: none; transition: none; } }
