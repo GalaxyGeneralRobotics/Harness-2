@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>无人在环：让 AI 智能体自己为机器人搭建 Harness，最难精细操作任务登顶，真机零样本部署 · 公众号宣传稿预览</title>
+<style>
+:root { --bg:#eef0f3; --paper:#fff; --ink:#1f2329; --ink2:#55606c; --ink3:#8a939d; --line:#e3e6ea; --acc:#e2702f; --acc-bg:#fdf1ea; --tag:#2f6fdf; --tag-bg:#eaf1fd; --bar:#1b1f26; --barink:#f2f4f7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1115; --paper:#191c21; --ink:#e6e8eb; --ink2:#a9b0b9; --ink3:#7b838d; --line:#2b3038; --acc:#f08a4b; --acc-bg:#2b1e16; --tag:#7aa7f5; --tag-bg:#1a2436; --bar:#0a0c0f; } }
+:root[data-theme="dark"] { --bg:#0f1115; --paper:#191c21; --ink:#e6e8eb; --ink2:#a9b0b9; --ink3:#7b838d; --line:#2b3038; --acc:#f08a4b; --acc-bg:#2b1e16; --tag:#7aa7f5; --tag-bg:#1a2436; --bar:#0a0c0f; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif; }
+.bar { position:sticky; top:0; z-index:10; background:var(--bar); color:var(--barink); padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; font-size:13px; line-height:1.5; }
+.bar .badge { background:var(--acc); color:#fff; font-weight:700; border-radius:6px; padding:2px 8px; white-space:nowrap; }
+.bar .iso { opacity:.85; flex:1 1 320px; }
+.bar .ctl { display:flex; gap:6px; flex-wrap:wrap; }
+.bar button { font:inherit; color:var(--barink); background:transparent; border:1px solid rgba(255,255,255,.28); border-radius:6px; padding:3px 10px; cursor:pointer; }
+.bar button[aria-pressed="true"] { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.6); }
+.wrap { max-width:1180px; margin:0 auto; padding:24px 16px 80px; display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:28px; align-items:start; }
+@media (max-width:900px) { .wrap { grid-template-columns:minmax(0,1fr); } }
+.side { position:sticky; top:64px; display:flex; flex-direction:column; gap:16px; }
+@media (max-width:900px) { .side { position:static; } }
+.card { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px; }
+.card h3 { margin:0 0 10px; font-size:13px; letter-spacing:.06em; color:var(--ink3); font-weight:600; }
+.summ { font-size:14px; line-height:1.7; margin:0; }
+.cnt { font-size:12px; color:var(--ink3); margin-top:6px; }
+.cnt.bad { color:#d23f31; font-weight:700; }
+.cover img { width:100%; border-radius:8px; display:block; aspect-ratio:2.35/1; object-fit:cover; }
+.cover p { font-size:12px; color:var(--ink3); margin:6px 0 0; }
+.notes { font-size:12px; color:var(--ink2); line-height:1.6; margin:0; padding-left:16px; word-break:break-all; }
+.phone { margin:0 auto; width:100%; transition:max-width .25s; }
+.phone.narrow { max-width:414px; }
+.phone.wide { max-width:720px; }
+.paper { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:26px 20px 40px; }
+.phone.narrow .paper { border-radius:28px; padding:28px 16px 40px; box-shadow:0 0 0 8px var(--bar), 0 18px 40px rgba(0,0,0,.18); }
+.art-title { font-size:22px; line-height:1.4; font-weight:700; margin:0 0 10px; }
+.byline { font-size:14px; color:var(--ink3); margin-bottom:22px; }
+.byline span { color:var(--tag); margin-right:10px; }
+.paper p { margin:0 0 16px; text-align:justify; letter-spacing:.02em; }
+.paper strong { color:var(--acc); }
+.paper h2 { font-size:18px; line-height:1.4; margin:34px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--acc); display:flex; gap:10px; align-items:baseline; }
+.paper h2 b { color:#fff; background:var(--acc); border-radius:6px; padding:0 7px; font-size:15px; }
+.paper ul, .paper ol { margin:0 0 16px; padding-left:22px; }
+.paper li { margin:4px 0; }
+.paper li > ul, .paper li > ol { margin:4px 0 0; }
+.paper hr { border:0; height:1px; background:var(--line); margin:28px 0; }
+.paper blockquote { margin:0 0 16px; padding:10px 14px; border-left:3px solid var(--acc); background:var(--acc-bg); color:var(--ink2); font-size:14px; border-radius:0 8px 8px 0; }
+.paper code { font-family:"SFMono-Regular",Menlo,Consolas,monospace; font-size:.88em; background:var(--bg); border-radius:4px; padding:1px 4px; }
+.paper a { color:var(--tag); word-break:break-all; }
+.tw { overflow-x:auto; margin:0 0 18px; }
+.paper table { border-collapse:collapse; width:100%; font-size:14px; line-height:1.5; }
+.paper th, .paper td { border:1px solid var(--line); padding:7px 8px; text-align:center; }
+.paper th { background:var(--bg); font-weight:600; }
+.paper td:first-child, .paper th:first-child { text-align:left; }
+figure.m { margin:0 0 18px; }
+figure.m video, figure.m img { display:block; width:100%; height:auto; border-radius:6px; background:#000; }
+figure.m img { background:transparent; }
+figure.m figcaption { font-size:13px; color:var(--ink3); text-align:center; margin-top:6px; line-height:1.55; }
+.mtag { font-size:12px; line-height:1.5; color:var(--tag); background:var(--tag-bg); border-radius:6px; padding:3px 8px; margin-bottom:6px; word-break:break-all; }
+.mtag span { font-weight:700; margin-right:6px; }
+body.clean .mtag { display:none; }
+.tagline { text-align:center !important; font-size:17px; }
+.foot { text-align:center; font-size:12px; color:var(--ink3); margin-top:18px; }
+.warn { background:#fdecea; color:#b3261e; border-radius:8px; padding:8px 12px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="bar" role="banner">
+  <span class="badge">宣传稿预览</span>
+  <span class="iso">公众号推文审稿页 · 与项目主页隔离：独立仓库/目录、无相互链接、noindex，勿部署到项目网站</span>
+  <span class="ctl">
+    <button type="button" data-w="narrow" aria-pressed="true">手机宽度</button>
+    <button type="button" data-w="wide" aria-pressed="false">宽屏</button>
+    <button type="button" id="tg" aria-pressed="true">素材标注</button>
+  </span>
+</div>
+<div class="wrap">
+  <aside class="side">
+    
+    <div class="card"><h3>标题</h3><p class="summ"><strong>无人在环：让 AI 智能体自己为机器人搭建 Harness，最难精细操作任务登顶，真机零样本部署</strong></p><div class="cnt">已选定第一版 · 48 字</div></div>
+    <div class="card"><h3>摘要栏</h3><p class="summ">清华、北大、北航、上交、南开与银河通用提出 Harness²。编码智能体在仿真中全自动为 VLM 搭建机器人 Harness，并把经验训练进网络权重。RoboDojo 8 项精细操作任务全部第一，真机零样本插钥匙、插充电器均 9/10。</p><div class="cnt">118 / 120 字</div></div>
+    <div class="card cover"><h3>封面</h3><img src="media/still_endcard_logos.png" alt="封面"><p>still_endcard_logos.png（片尾标题卡，带六家单位标志）。或者用 fig_teaser-arxiv.png 的局部。</p></div>
+    <div class="card"><h3>排版说明</h3><ul class="notes"><li>排版说明：【视频】需先上传到公众号素材库再插入；【图】【GIF】直接插入。</li><li>数字全部以 arXiv v2 正文为准。视频已于 12-02 更新为修正版（最难五项 52.8%，Pack 47.4%、Mugs 41.1%，倍数 1.6×/1.3×），旧剪辑在 old_v3k_1201/。</li></ul></div>
+  </aside>
+  <main class="phone narrow" id="phone">
+    <article class="paper">
+      <h1 class="art-title">无人在环：让 AI 智能体自己为机器人搭建 Harness，最难精细操作任务登顶，真机零样本部署</h1>
+      <div class="byline"><span>Harness²</span>2026-12-02</div>
+<figure class="m m-v"><div class="mtag"><span>视频</span>完整版_Harness2_Overview_1080p.mp4 · 2 分 56 秒，英文旁白+字幕</div><video controls playsinline preload="metadata" poster="media/posters/完整版_Harness2_Overview_1080p.jpg" src="media/完整版_Harness2_Overview_1080p.mp4"></video><figcaption>3 分钟看懂 Harness²：一个会搭 Harness 的 Harness。</figcaption></figure>
+<p>视觉语言模型（VLM）已经能在 Blender 里搭出一枚火箭。基于 VLM 的机器人智能体，也已在通用操作榜单上领先。</p>
+<p>但一到<strong>精细操作</strong>就不行了：插钥匙、插充电器、把鸡蛋一个个放进蛋托。这类任务要求毫米级对准和稳定接触。在 RoboDojo 排行榜最难的五项任务上，各任务最佳方法的平均成功率只有 22.8%，没有一项超过 50%。</p>
+<p>今天，我们介绍 <strong>Harness²</strong>：<strong>一个会搭 Harness 的 Harness</strong>。</p>
+<hr>
+<h2><b>01</b>痛点：缺的不是推理，是“练出来”的能力</h2>
+<figure class="m m-v"><div class="mtag"><span>视频</span>clip1_痛点_0000-0032.mp4 · 32 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip1_痛点_0000-0032.jpg" src="media/clip1_痛点_0000-0032.mp4"></video></figure>
+<ul><li>用 100 条真机遥操作示教训练的 VLA（π0.5），10 次插充电器只成功 2 次，插钥匙一次都没成功。</li><li>让 VLM 直接控制机器人，8 项任务全部失败。原因很直接：一次调用约 25 秒，而插头必须对准到 2 毫米以内。</li></ul>
+<p>现有智能体的“自我提升”，靠的是改写提示词、程序和技能库，模型权重始终不动。可精细操作缺的两样东西，文字和代码给不了：</p>
+<ul><li><strong>毫米级的感知</strong>：要准确量出还差多少距离；</li><li><strong>又快又稳的接触控制</strong>：要在控制频率上闭环执行接触动作。</li></ul>
+<p>这两样能力<strong>必须训练出来</strong>。可今天，为每个新任务搭训练流水线，靠的仍然是人：设计策略、采集数据、微调，再来一遍。</p>
+<p><strong>Harness² 把这个循环整个交给智能体。无人在环（No human in the loop）。</strong></p>
+<hr>
+<h2><b>02</b>无人在环：智能体自己把 Harness 搭出来</h2>
+<figure class="m m-v"><div class="mtag"><span>视频</span>clip2_无人在环自动构建_0032-0050.mp4 · 18 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip2_无人在环自动构建_0032-0050.jpg" src="media/clip2_无人在环自动构建_0032-0050.mp4"></video></figure>
+<figure class="m m-i"><div class="mtag"><span>图片</span>still_nohuman_4.5h_90.9.png</div><img loading="lazy" src="media/still_nohuman_4.5h_90.9.png" alt="still_nohuman_4.5h_90.9.png"></figure>
+<p>我们只给编码智能体两样东西：</p>
+<ul><li>一份<strong>纯文本的方法说明</strong>。所有任务共用同一份，智能体只读不改；</li><li>一个<strong>空白的经验库</strong>。</li></ul>
+<p>不提供任何任务专属的提示词，也没有旧代码和旧权重。</p>
+<p>以插钥匙为例，智能体从零开始构建，<strong>4.5 小时后成功率达到 90.9%，全程 0 次人工干预</strong>。排行榜上这个任务的最佳成绩是 32.0%。继续迭代到 8 小时，成功率达到 94.5%。</p>
+<p>插钥匙、挂杯子、鸡蛋入托三个任务的从零构建，人工干预均为 0 次。</p>
+<hr>
+<h2><b>03</b>核心：两层 Harness</h2>
+<figure class="m m-i"><div class="mtag"><span>图片</span>fig_pipeline-arxiv.jpg</div><img loading="lazy" src="media/fig_pipeline-arxiv.jpg" alt="左：训练阶段在仿真中进行，外层 Harness（Claude）构建内层 Harness。右：部署时冻结，仿真与真机共用同一套内层。"><figcaption>左：训练阶段在仿真中进行，外层 Harness（Claude）构建内层 Harness。右：部署时冻结，仿真与真机共用同一套内层。</figcaption></figure>
+<figure class="m m-v"><div class="mtag"><span>视频</span>clip3_两层harness_0145-0236.mp4 · 50 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip3_两层harness_0145-0236.jpg" src="media/clip3_两层harness_0145-0236.mp4"></video></figure>
+<p>Harness² 由两层循环组成，<strong>外层负责搭，内层负责干</strong>。</p>
+<p><strong>🔹 内层 Harness：在机器人上执行任务</strong></p>
+<ul><li>由 VLM（GPT-6 Astra）作为“大脑”。每个阶段，它先查询路由器，再调用一个工具，然后从新拍的图像里检查结果。</li><li>工具分三类：<ul><li><strong>VLA 技能</strong>：π0.5 学生策略，在控制频率上闭环执行接触动作；</li><li><strong>视觉定位器</strong>：如 KPNet 关键点网络，负责毫米级测量；</li><li><strong>脚本</strong>：把每次都一样的常规阶段直接编译成代码，不再调用 VLM。</li></ul></li><li>部署时内层被冻结，<strong>只看 RGB 相机和本体感知</strong>，仿真和真机用的是同一套。</li></ul>
+<p><strong>🔸 外层 Harness：在仿真里“搭 Harness”</strong></p>
+<p>外层是一个现成、未经修改的编码智能体（Claude Opus 5.5），只在训练时、在仿真中运行。它通过三个决策搭出内层，每个决策都以实测的阶段成功率为依据：</p>
+<ol><li><strong>分解</strong>：把任务拆成若干阶段，例如抓取、搬运、交接、对准、插入、松手。</li><li><strong>分配</strong>：用“接管探针”逐阶段测试，判断只看图像的策略能否做到“看真值状态的专家”能做的事。能做到，说明缺的是控制，就训练 VLA 技能；做不到，说明缺的是感知，就训练视觉定位器；每次都一样的阶段，写成脚本。</li><li><strong>修订</strong>：在仿真里反复运行内层，定位<strong>第一个失败的阶段</strong>，只修这一段。如此循环，直到每个阶段都通过。</li></ol>
+<figure class="m m-i"><div class="mtag"><span>图片</span>fig_outer_harness.png</div><img loading="lazy" src="media/fig_outer_harness.png" alt="完整的外层 Harness：一个未修改的编码智能体，加上它读的那几段纯文本。"><figcaption>完整的外层 Harness：一个未修改的编码智能体，加上它读的那几段纯文本。</figcaption></figure>
+<hr>
+<h2><b>04</b>经验不停留在笔记里，而是凝练进网络权重</h2>
+<p>这是 Harness² 和现有“自我进化”智能体最根本的区别。</p>
+<p>现有方法把经验写成提示词、技能卡和执行记录，模型权重永远不变。Harness² 的外层智能体则把在仿真中积累的经验<strong>训练进网络权重</strong>：</p>
+<ul><li><strong>特权教师 → VLA 技能</strong>：先用强化学习训练能看到仿真真值状态的专家（教师），再蒸馏成只看图像的 π0.5 学生技能；</li><li><strong>仿真标签 → 关键点定位器</strong>：用仿真器自动生成的标注训练 KPNet。在插充电器任务的实际调用中，KPNet 的<strong>中位误差为 0.5 毫米</strong>；</li><li><strong>常规阶段 → 脚本</strong>：能写成代码的就不交给 VLM，既省时间，也更稳定。</li></ul>
+<figure class="m m-i"><div class="mtag"><span>图片</span>fig_loc_compare.jpg</div><img loading="lazy" src="media/fig_loc_compare.jpg" alt="KPNet 关键点定位与基于 SAM3 的分割定位对比（仿真与真机，头部与腕部相机）。"><figcaption>KPNet 关键点定位与基于 SAM3 的分割定位对比（仿真与真机，头部与腕部相机）。</figcaption></figure>
+<p>所谓“经验”，最终就变成了冻结在内层 Harness 里的权重和代码。</p>
+<hr>
+<h2><b>05</b>结果：在最难的任务上，每一项都是第一</h2>
+<figure class="m m-v"><div class="mtag"><span>视频</span>clip4_最难任务结果_0119-0145.mp4 · 27 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip4_最难任务结果_0119-0145.jpg" src="media/clip4_最难任务结果_0119-0145.mp4"></video></figure>
+<figure class="m m-i"><div class="mtag"><span>图片</span>chart_sim_results.png</div><img loading="lazy" src="media/chart_sim_results.png" alt="chart_sim_results.png"></figure>
+<p>我们在 RoboDojo 上选了 8 项精细操作任务，并在任何实验之前就固定下来：<strong>排行榜上最难的五项</strong>，加上<strong>三项需要毫米级对准的插入任务</strong>。全部在官方布局上测试，统计首次尝试成功率。</p>
+<ul><li><strong>最难五项平均 52.8%</strong>，是各任务排行榜最佳（22.8%）的 <strong>2.3 倍</strong>；</li><li><strong>鸡蛋入托</strong> 48.9%，榜单最佳只有 6.0%，达到 <strong>8.2 倍</strong>；<strong>工具入箱</strong> 79.4%，是榜单最佳的 <strong>7.9 倍</strong>；</li><li><strong>三项插入任务全部超过 95%</strong>：插充电器 97.6%、插钥匙 95.2%、插试管 95.2%；</li><li>8 项平均 <strong>69.0%</strong>，排行榜各任务最佳为 38.5%，<strong>每一项都是第一</strong>；</li><li>作为对照，同一个 VLM 直接控制时 8 项全部为 0%。Harness² 的提升完全来自它自己搭出的工具。</li></ul>
+<figure class="m m-v"><div class="mtag"><span>视频</span>clip5_逐任务倍数与结尾_0236-0256.mp4 · 20 秒，可放在本节末或文末</div><video controls playsinline preload="metadata" poster="media/posters/clip5_逐任务倍数与结尾_0236-0256.jpg" src="media/clip5_逐任务倍数与结尾_0236-0256.mp4"></video></figure>
+<hr>
+<h2><b>06</b>真机零样本：0 条真机示教</h2>
+<figure class="m m-v"><div class="mtag"><span>视频</span>clip6_真机零样本_0050-0114.mp4 · 24 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip6_真机零样本_0050-0114.jpg" src="media/clip6_真机零样本_0050-0114.mp4"></video></figure>
+<figure class="m m-i"><div class="mtag"><span>GIF</span>gif_real_key_plug.gif · 真机插钥匙、插充电器</div><img loading="lazy" src="media/gif_real_key_plug.gif" alt="gif_real_key_plug.gif"></figure>
+<figure class="m m-i"><div class="mtag"><span>GIF</span>gif_real_egg.gif · 真机鸡蛋入托</div><img loading="lazy" src="media/gif_real_egg.gif" alt="gif_real_egg.gif"></figure>
+<figure class="m m-i"><div class="mtag"><span>图片</span>chart_real_robot.png</div><img loading="lazy" src="media/chart_real_robot.png" alt="chart_real_robot.png"></figure>
+<p>在双臂 ARX X5 真机上，Harness² <strong>零样本</strong>部署：所有技能和定位网络只在仿真中训练，部署时冻结，<strong>没有使用任何一条真机示教</strong>。</p>
+<div class="tw"><table><tr><th>任务</th><th>Harness²（0 条真机示教）</th><th>π0.5（每任务 100 条遥操作示教）</th></tr><tr><td>插充电器</td><td><strong>9/10</strong></td><td>2/10</td></tr><tr><td>插钥匙</td><td><strong>9/10</strong></td><td>0/10</td></tr><tr><td>鸡蛋入托</td><td><strong>5/10</strong></td><td>5/10</td></tr></table></div>
+<p>在两项毫米级插入任务上，Harness² 都明显超过用 100 条真机示教训练的 VLA。在仿真中排行榜最难的鸡蛋入托上，真机成功率与 π0.5 持平。</p>
+<p>部署也更快：一次完整的真机试验，插充电器 100 秒、插钥匙 137 秒、鸡蛋入托 219 秒。按仿真步数估算，VLM 直接控制需要 8–15 倍的时间。</p>
+<figure class="m m-i"><div class="mtag"><span>图片</span>fig_stages.jpg</div><img loading="lazy" src="media/fig_stages.jpg" alt="外层智能体在仿真中找到的阶段分解，在真机上逐阶段展示。"><figcaption>外层智能体在仿真中找到的阶段分解，在真机上逐阶段展示。</figcaption></figure>
+<hr>
+<h2><b>07</b>写在最后</h2>
+<p>Harness² 想回答的问题是：给定一个仿真任务，冻结的 VLM 能不能在没有任务专属人工工程的前提下，<strong>自己训练或编写出它所缺的工具</strong>？</p>
+<p>我们的答案是：可以。让智能体去搭 Harness，把经验炼进权重，再零样本带到真机上。</p>
+<p class="tagline"><strong>Harness². Let the agent build the harness.</strong></p>
+<figure class="m m-i"><div class="mtag"><span>图片</span>still_endcard_logos.png</div><img loading="lazy" src="media/still_endcard_logos.png" alt="still_endcard_logos.png"></figure>
+<hr>
+<p>📄 论文：<a href="https://arxiv.org/abs/2611.41846" target="_blank" rel="noopener">https://arxiv.org/abs/2611.41846</a></p>
+<p>🌐 项目主页：<a href="https://galaxygeneralrobotics.github.io/Harness-2/" target="_blank" rel="noopener">https://galaxygeneralrobotics.github.io/Harness-2/</a></p>
+<p><strong>作者：</strong> Zekai Li* Jiayi Yu*, Jinlu Zhang*, Leyao Wei*, Xinze Liu*, Zekun Qi*, Yuxuan Wan, Luyang Niu, Sikai Liang, Ruixi Yu, Xuchuan Chen, Zhuo Cao, Dairu Liu, Yintianrun Zhang, YingSheng Zhang, He Wang†, Yizhou Wang†, Li Yi†</p>
+<p>（* 共同一作，† 通讯作者）</p>
+<p><strong>单位：</strong> 清华大学、北京大学、北京航空航天大学、上海交通大学、南开大学、银河通用（Galbot）</p>
+    </article>
+    <div class="foot">由 src/article_source.md 生成（python3 src/build.py）· 素材取自 Harness2_公众号宣传包_1202</div>
+  </main>
+</div>
+<script>
+const ph = document.getElementById('phone');
+document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
+  ph.className = 'phone ' + b.dataset.w;
+  document.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+const tg = document.getElementById('tg');
+tg.addEventListener('click', () => { const on = tg.getAttribute('aria-pressed') !== 'true'; tg.setAttribute('aria-pressed', on); document.body.classList.toggle('clean', !on); });
+document.addEventListener('play', e => document.querySelectorAll('video').forEach(v => { if (v !== e.target) v.pause(); }), true);
+</script>
+</body>
+</html>
