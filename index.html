@@ -80,7 +80,7 @@ body.clean .mtag { display:none; }
   <aside class="side">
     
     <div class="card"><h3>标题</h3><p class="summ"><strong>无人在环：让 AI 智能体自己为机器人搭建 Harness，最难精细操作任务登顶，真机零样本部署</strong></p><div class="cnt">已选定第一版 · 48 字</div></div>
-    <div class="card"><h3>摘要栏</h3><p class="summ">清华、北大、北航、上交、南开与银河通用提出 Harness²。编码智能体在仿真中全自动为 VLM 搭建机器人 Harness，将经验训练进网络权重。RoboDojo 8 项精细操作任务全获第一，真机零样本插钥匙、插充电器均为 9/10。</p><div class="cnt">118 / 120 字</div></div>
+    <div class="card"><h3>摘要栏</h3><p class="summ">清华、北大、北航、上交、南开与银河通用提出 Harness²，由编码智能体在仿真中全自动为 VLM 搭建机器人 Harness，将经验训练进网络权重。RoboDojo 8 项精细操作任务全获第一，真机零样本插钥匙、插充电器均为 9/10。</p><div class="cnt">119 / 120 字</div></div>
     <div class="card cover"><h3>封面</h3><img src="media/still_endcard_logos.png" alt="封面"><p>still_endcard_logos.png（片尾标题卡，带六家单位标志），也可截取 fig_teaser-arxiv.png 的局部。</p></div>
     <div class="card"><h3>排版说明</h3><ul class="notes"><li>排版说明：【视频】需先上传到公众号素材库再插入；【图】【GIF】直接插入。</li><li>数字全部以 arXiv v2 正文为准。视频已于 12-02 更新为修正版（最难五项 52.8%，Pack 47.4%、Mugs 41.1%，倍数 1.6×/1.3×），旧剪辑在 old_v3k_1201/。</li></ul></div>
   </aside>
@@ -89,50 +89,50 @@ body.clean .mtag { display:none; }
       <h1 class="art-title">无人在环：让 AI 智能体自己为机器人搭建 Harness，最难精细操作任务登顶，真机零样本部署</h1>
       <div class="byline"><span>Harness²</span>2026-12-02</div>
 <figure class="m m-v"><div class="mtag"><span>视频</span>完整版_Harness2_Overview_1080p.mp4 · 2 分 56 秒，英文旁白+字幕</div><video controls playsinline preload="metadata" poster="media/posters/完整版_Harness2_Overview_1080p.jpg" src="media/完整版_Harness2_Overview_1080p.mp4"></video><figcaption>3 分钟看懂 Harness²：一个会搭 Harness 的 Harness。</figcaption></figure>
-<p>视觉语言模型（VLM）已经能在 Blender 里搭出一枚火箭。基于 VLM 的机器人智能体，也已在通用操作榜单上领先。</p>
-<p>但一到精细操作，机器人就犯难了：插钥匙、插充电器、把鸡蛋一个个放进蛋托。这类任务要求毫米级对准和稳定接触。RoboDojo 排行榜上最难的五项任务，各自最佳方法的平均成功率只有 22.8%，没有一项超过 50%。</p>
-<p>今天要介绍的是 Harness²：<strong>一个会搭 Harness 的 Harness</strong>。</p>
+<p>视觉语言模型（VLM）已经能在 Blender 里搭出一枚火箭，基于 VLM 的机器人智能体也已在通用操作榜单上领先。</p>
+<p>可到了插钥匙、插充电器、把鸡蛋一个个放进蛋托这些精细操作，机器人就犯难了，因为它们要求毫米级对准和稳定接触。RoboDojo 排行榜上最难的五项任务，各自最佳方法的平均成功率只有 22.8%，没有一项超过 50%。</p>
+<p>我们的思路是让智能体自己去搭，于是有了 Harness²：<strong>一个会搭 Harness 的 Harness</strong>。</p>
 <hr>
 <h2><b>01</b>痛点：缺的不是推理，是“练出来”的能力</h2>
 <figure class="m m-v"><div class="mtag"><span>视频</span>clip1_痛点_0000-0032.mp4 · 32 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip1_痛点_0000-0032.jpg" src="media/clip1_痛点_0000-0032.mp4"></video></figure>
-<ul><li>用 100 条真机遥操作示教训练的 VLA（π0.5），10 次插充电器只成功 2 次，插钥匙一次都没成功。</li><li>让 VLM 直接控制机器人，8 项任务全部失败。一次调用约 25 秒，难以应付 2 毫米以内的精细对准。</li></ul>
-<p>现有智能体的“自我提升”，靠的是改写提示词、程序和技能库，模型权重始终不变。可精细操作还缺两种能力，光改文字和代码补不上：</p>
+<ul><li>用 100 条真机遥操作示教训练的 VLA（π0.5），10 次插充电器只成功 2 次，插钥匙一次都没成功。</li><li>让 VLM 直接控制机器人，8 项任务全部失败；它一次调用约 25 秒，难以应付 2 毫米以内的精细对准。</li></ul>
+<p>现有智能体靠改写提示词、程序和技能库“自我提升”，模型权重却始终不变。要完成精细操作，机器人还得练出两种能力：</p>
 <ul><li><strong>看得准</strong>：能量出毫米级的距离差；</li><li><strong>接触时反应快、控制稳</strong>：在每个控制周期根据反馈调整接触动作。</li></ul>
-<p>这两种能力得练出来。但每来一个新任务，仍得靠人搭训练流水线：设计策略、采集数据、微调，再一轮轮重复。</p>
-<p>Harness² 把整套循环交给智能体。<strong>无人在环</strong>（No human in the loop）。</p>
+<p>光改文字和代码补不上这两种能力，可每来一个新任务，仍得靠人搭训练流水线，设计策略、采集数据、微调，再一轮轮重复。</p>
+<p>Harness² 把整套循环交给智能体，全程<strong>无人在环</strong>（No human in the loop）。</p>
 <hr>
 <h2><b>02</b>无人在环：智能体自己把 Harness 搭出来</h2>
 <figure class="m m-v"><div class="mtag"><span>视频</span>clip2_无人在环自动构建_0032-0050.mp4 · 18 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip2_无人在环自动构建_0032-0050.jpg" src="media/clip2_无人在环自动构建_0032-0050.mp4"></video></figure>
 <figure class="m m-i"><div class="mtag"><span>图片</span>still_nohuman_4.5h_90.9.png</div><img loading="lazy" src="media/still_nohuman_4.5h_90.9.png" alt="still_nohuman_4.5h_90.9.png"></figure>
-<p>我们只给编码智能体两样东西：</p>
+<p>搭建开始时，我们只给编码智能体两样东西：</p>
 <ul><li>一份纯文本的方法说明，所有任务共用，智能体只读不改；</li><li>一个空白的经验库。</li></ul>
 <p>不提供任何任务专属的提示词，也没有旧代码和旧权重。</p>
-<p>以插钥匙为例，智能体从零搭建 Harness，4.5 小时后成功率达 <strong>90.9%</strong>，全程 <strong>0 次人工干预</strong>。这个任务的榜单最佳成绩是 32.0%。继续迭代到 8 小时，成功率达 <strong>94.5%</strong>。</p>
-<p>插钥匙、挂杯子、鸡蛋入托三个任务，智能体都从零搭建 Harness，人工干预均为 0 次。</p>
+<p>以插钥匙为例，智能体从零搭建 Harness，4.5 小时后成功率达 <strong>90.9%</strong>，全程 <strong>0 次人工干预</strong>。要知道，这个任务的榜单最佳成绩只有 32.0%；继续迭代到 8 小时，成功率还能升到 <strong>94.5%</strong>。</p>
+<p>插钥匙之外，挂杯子和鸡蛋入托也由智能体从零搭建 Harness，这三个任务的人工干预均为 0 次。</p>
 <hr>
 <h2><b>03</b>核心：两层 Harness</h2>
 <figure class="m m-i"><div class="mtag"><span>图片</span>fig_pipeline-arxiv.jpg</div><img loading="lazy" src="media/fig_pipeline-arxiv.jpg" alt="左：训练时，外层 Harness（Claude）在仿真中搭建内层 Harness。右：部署时冻结内层，仿真和真机共用同一套内层 Harness。"><figcaption>左：训练时，外层 Harness（Claude）在仿真中搭建内层 Harness。右：部署时冻结内层，仿真和真机共用同一套内层 Harness。</figcaption></figure>
 <figure class="m m-v"><div class="mtag"><span>视频</span>clip3_两层harness_0145-0236.mp4 · 50 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip3_两层harness_0145-0236.jpg" src="media/clip3_两层harness_0145-0236.mp4"></video></figure>
-<p>Harness² 有两层循环，<strong>外层负责搭，内层负责干</strong>。</p>
+<p>这套自动搭建的过程分成两层循环，<strong>外层负责搭，内层负责干</strong>。</p>
 <p><strong>🔹 内层 Harness：在机器人上执行任务</strong></p>
-<ul><li>VLM（GPT-6 Astra）充当“大脑”。每个阶段，它先查询路由器，再调用一个工具，最后看新拍的图像，检查结果。</li><li>工具分三类：<ul><li>VLA 技能：π0.5 学生策略，在每个控制周期根据反馈调整接触动作；</li><li>视觉定位器：如 KPNet 关键点网络，负责毫米级测量；</li><li>脚本：把每次都一样的常规阶段直接编译成代码，不再调用 VLM。</li></ul></li><li>部署时冻结内层，只使用 RGB 相机图像和本体感知信息，仿真和真机用同一套内层 Harness。</li></ul>
+<ul><li>VLM（GPT-6 Astra）充当“大脑”，在每个阶段先查询路由器，再调用一个工具，随后看新拍的图像检查结果。</li><li>工具分三类：<ul><li>VLA 技能：π0.5 学生策略，在每个控制周期根据反馈调整接触动作；</li><li>视觉定位器：如 KPNet 关键点网络，负责毫米级测量；</li><li>脚本：把每次都一样的常规阶段直接编译成代码，不再调用 VLM。</li></ul></li><li>部署时冻结内层，只使用 RGB 相机图像和本体感知信息，仿真和真机用同一套内层 Harness。</li></ul>
 <p><strong>🔸 外层 Harness：在仿真里“搭 Harness”</strong></p>
-<p>外层用现成的编码智能体（Claude Opus 5.5），不作修改，只在训练时的仿真环境中运行。它根据各阶段实测的成功率，做三类决策，搭出内层：</p>
-<ol><li>分解：把任务拆成若干阶段，例如抓取、搬运、交接、对准、插入、松手。</li><li>分配：用“接管探针”逐阶段测试，以真值状态专家为参照，检验只看图像的策略能否完成同样的动作。能做到，说明缺的是控制，就训练 VLA 技能；做不到，说明缺的是感知，就训练视觉定位器。每次都一样的阶段，则写成脚本。</li><li>修订：在仿真里反复运行内层，找出第一个失败的阶段，只修这一段。一轮轮重复，直到每个阶段都通过。</li></ol>
+<p>要搭出这样的内层，外层用的是现成的编码智能体（Claude Opus 5.5），不作修改，只在训练时的仿真环境中运行。它根据各阶段实测的成功率，决定如何分解任务、分配工具和修订失败的阶段：</p>
+<ol><li>分解：把任务拆成若干阶段，例如抓取、搬运、交接、对准、插入、松手。</li><li>分配：用“接管探针”逐阶段测试，以真值状态专家为参照，检验只看图像的策略能否完成同样的动作。能做到，就针对控制训练 VLA 技能，否则就针对感知训练视觉定位器；每次都一样的阶段，则写成脚本。</li><li>修订：在仿真里反复运行内层，每轮找出第一个失败的阶段，只修这一段，直到每个阶段都通过。</li></ol>
 <figure class="m m-i"><div class="mtag"><span>图片</span>fig_outer_harness.png</div><img loading="lazy" src="media/fig_outer_harness.png" alt="完整的外层 Harness：未经修改的编码智能体，加上它读的那几段纯文本。"><figcaption>完整的外层 Harness：未经修改的编码智能体，加上它读的那几段纯文本。</figcaption></figure>
 <hr>
 <h2><b>04</b>经验不停留在笔记里，而是凝练进网络权重</h2>
-<p>这正是 Harness² 和现有“自我进化”智能体最根本的区别。</p>
-<p>现有方法把经验写成提示词、技能卡和执行记录，模型权重始终不变。Harness² 的外层智能体则把仿真中积累的经验<strong>训练进网络权重</strong>：</p>
-<ul><li>特权教师 → VLA 技能：先用强化学习训练专家（教师），让它读取仿真真值状态，再蒸馏成只看图像的 π0.5 学生技能；</li><li>仿真标签 → 关键点定位器：用仿真器自动生成的标注训练 KPNet。在插充电器任务的实际调用中，KPNet 的中位误差为 <strong>0.5 毫米</strong>；</li><li>常规阶段 → 脚本：能写成代码的就不交给 VLM，既省时间，也更稳定。</li></ul>
+<p>在这套循环里，Harness² 也改变了现有“自我进化”智能体保存经验的做法。</p>
+<p>现有方法把经验写成提示词、技能卡和执行记录，模型权重始终不变；Harness² 的外层智能体则在仿真中把经验<strong>训练进网络权重</strong>，也把常规阶段写成代码：</p>
+<ul><li>特权教师 → VLA 技能：先用强化学习训练专家（教师），让它读取仿真真值状态，再蒸馏成只看图像的 π0.5 学生技能；</li><li>仿真标签 → 关键点定位器：用仿真器自动生成的标注训练 KPNet，实际用于插充电器任务时，其中位误差为 <strong>0.5 毫米</strong>；</li><li>常规阶段 → 脚本：能写成代码的就不交给 VLM，既省时间，也更稳定。</li></ul>
 <figure class="m m-i"><div class="mtag"><span>图片</span>fig_loc_compare.jpg</div><img loading="lazy" src="media/fig_loc_compare.jpg" alt="KPNet 关键点定位与基于 SAM3 的分割定位对比（仿真与真机，头部与腕部相机）。"><figcaption>KPNet 关键点定位与基于 SAM3 的分割定位对比（仿真与真机，头部与腕部相机）。</figcaption></figure>
-<p>这些经验最终变成内层 Harness 的权重和代码，部署时冻结。</p>
+<p>等到部署时，内层 Harness 的这些权重和代码都会冻结。</p>
 <hr>
 <h2><b>05</b>结果：在最难的任务上，每一项都是第一</h2>
 <figure class="m m-v"><div class="mtag"><span>视频</span>clip4_最难任务结果_0119-0145.mp4 · 27 秒</div><video controls playsinline preload="metadata" poster="media/posters/clip4_最难任务结果_0119-0145.jpg" src="media/clip4_最难任务结果_0119-0145.mp4"></video></figure>
 <figure class="m m-i"><div class="mtag"><span>图片</span>chart_sim_results.png</div><img loading="lazy" src="media/chart_sim_results.png" alt="chart_sim_results.png"></figure>
-<p>实验开始前，我们就从 RoboDojo 选定了 8 项精细操作任务：排行榜上最难的五项，加上三项需要毫米级对准的插入任务。全部用官方布局测试，统计首次尝试成功率。</p>
-<ul><li>最难五项平均成功率为 <strong>52.8%</strong>，是各任务榜单最佳成绩平均值（22.8%）的 2.3 倍；</li><li>鸡蛋入托成功率为 48.9%，是榜单最佳成绩 6.0% 的 8.2 倍；工具入箱成功率为 79.4%，是榜单最佳的 7.9 倍；</li><li>三项插入任务成功率全部超过 <strong>95%</strong>：插充电器 97.6%、插钥匙 95.2%、插试管 95.2%；</li><li>8 项任务平均成功率为 69.0%，各任务榜单最佳成绩的平均值为 38.5%。Harness² <strong>每一项都是第一</strong>；</li><li>作为对照，同一个 VLM 直接控制机器人，8 项任务成功率全部为 0%。Harness² 的提升完全来自它自己搭出的工具。</li></ul>
+<p>实验开始前，我们就从 RoboDojo 选定了 8 项精细操作任务，包括排行榜上最难的五项，以及三项需要毫米级对准的插入任务。测试全部用官方布局，统计首次尝试成功率。</p>
+<ul><li>最难五项平均成功率为 <strong>52.8%</strong>，是各任务榜单最佳成绩平均值（22.8%）的 2.3 倍；</li><li>鸡蛋入托成功率为 48.9%，是榜单最佳成绩 6.0% 的 8.2 倍；工具入箱成功率为 79.4%，是榜单最佳的 7.9 倍；</li><li>三项插入任务成功率全部超过 <strong>95%</strong>：插充电器 97.6%、插钥匙 95.2%、插试管 95.2%；</li><li>8 项任务平均成功率为 69.0%，各任务榜单最佳成绩的平均值为 38.5%，Harness² <strong>每一项都是第一</strong>；</li><li>作为对照，同一个 VLM 直接控制机器人，8 项任务成功率全部为 0%，Harness² 的提升完全来自它自己搭出的工具。</li></ul>
 <figure class="m m-v"><div class="mtag"><span>视频</span>clip5_逐任务倍数与结尾_0236-0256.mp4 · 20 秒，可放在本节末或文末</div><video controls playsinline preload="metadata" poster="media/posters/clip5_逐任务倍数与结尾_0236-0256.jpg" src="media/clip5_逐任务倍数与结尾_0236-0256.mp4"></video></figure>
 <hr>
 <h2><b>06</b>真机零样本：0 条真机示教</h2>
@@ -140,15 +140,15 @@ body.clean .mtag { display:none; }
 <figure class="m m-i"><div class="mtag"><span>GIF</span>gif_real_key_plug.gif · 真机插钥匙、插充电器</div><img loading="lazy" src="media/gif_real_key_plug.gif" alt="gif_real_key_plug.gif"></figure>
 <figure class="m m-i"><div class="mtag"><span>GIF</span>gif_real_egg.gif · 真机鸡蛋入托</div><img loading="lazy" src="media/gif_real_egg.gif" alt="gif_real_egg.gif"></figure>
 <figure class="m m-i"><div class="mtag"><span>图片</span>chart_real_robot.png</div><img loading="lazy" src="media/chart_real_robot.png" alt="chart_real_robot.png"></figure>
-<p>Harness² 在双臂 ARX X5 真机上零样本部署。所有技能和定位网络只在仿真中训练，部署时冻结，没有用过任何一条真机示教。</p>
+<p>从仿真转到双臂 ARX X5 真机上，Harness² 直接零样本部署，没有用过任何一条真机示教。所有技能和定位网络都只在仿真中训练，部署时冻结。</p>
 <div class="tw"><table><tr><th>任务</th><th>Harness²（0 条真机示教）</th><th>π0.5（每任务 100 条遥操作示教）</th></tr><tr><td>插充电器</td><td><strong>9/10</strong></td><td>2/10</td></tr><tr><td>插钥匙</td><td><strong>9/10</strong></td><td>0/10</td></tr><tr><td>鸡蛋入托</td><td><strong>5/10</strong></td><td>5/10</td></tr></table></div>
-<p>两项毫米级插入任务中，Harness² 都明显超过用 100 条真机示教训练的 VLA。鸡蛋入托是仿真排行榜上最难的任务，Harness² 在真机上的成功率与 π0.5 持平。</p>
-<p>执行也更快：一次完整的真机试验，插充电器 100 秒、插钥匙 137 秒、鸡蛋入托 219 秒。按仿真步数估算，VLM 直接控制需要 8–15 倍的时间。</p>
+<p>在两项毫米级插入任务中，Harness² 都明显超过用 100 条真机示教训练的 VLA。而在仿真排行榜上最难的鸡蛋入托任务中，Harness² 的真机成功率与 π0.5 持平。</p>
+<p>速度上也有优势：一次完整的真机试验，插充电器 100 秒、插钥匙 137 秒、鸡蛋入托 219 秒，换成 VLM 直接控制，按仿真步数估算要 8–15 倍的时间。</p>
 <figure class="m m-i"><div class="mtag"><span>图片</span>fig_stages.jpg</div><img loading="lazy" src="media/fig_stages.jpg" alt="按外层智能体在仿真中拆分的阶段，展示真机执行过程。"><figcaption>按外层智能体在仿真中拆分的阶段，展示真机执行过程。</figcaption></figure>
 <hr>
 <h2><b>07</b>写在最后</h2>
-<p>Harness² 想弄清楚：给一个仿真任务，不靠人做专门开发，冻结的 VLM 能否<strong>自己训练或编写所缺的工具</strong>？</p>
-<p>Harness² 的实践表明，这条路走得通。智能体自己搭 Harness，<strong>把经验训练进权重</strong>，再零样本部署到真机上。</p>
+<p>回到开头的问题：给定一个仿真任务，不靠人做专门开发，冻结的 VLM 能不能<strong>自己训练或编写所缺的工具</strong>？</p>
+<p>至少在这些任务上，答案是肯定的：智能体自己搭 Harness，<strong>把经验训练进权重</strong>，再零样本部署到真机上。</p>
 <p class="tagline"><strong>Harness². Let the agent build the harness.</strong></p>
 <figure class="m m-i"><div class="mtag"><span>图片</span>still_endcard_logos.png</div><img loading="lazy" src="media/still_endcard_logos.png" alt="still_endcard_logos.png"></figure>
 <hr>
