@@ -6,6 +6,11 @@
 
 ## 打开
 
+在线直接访问（经 htmlpreview.github.io 渲染本分支，无需克隆）：
+https://htmlpreview.github.io/?https://github.com/galaxygeneralrobotics/Harness-2/blob/promo-preview/index.html
+
+本地打开：
+
 ```bash
 git clone -b promo-preview --single-branch git@github.com:galaxygeneralrobotics/Harness-2.git harness2-promo-preview
 cd harness2-promo-preview
