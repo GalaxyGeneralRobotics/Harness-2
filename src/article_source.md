@@ -22,7 +22,7 @@
 【视频】完整版_Harness2_Overview_1080p.mp4（2 分 56 秒，英文旁白+字幕）
 > 3 分钟看懂 Harness²：一个会搭 Harness 的 Harness。
 
-视觉语言模型（VLM）已经能在 Blender 里搭出一枚火箭，基于 VLM 的机器人智能体也已在通用操作榜单上领先。截至 2026 年 10 月底，在 RoboDojo 全部 42 项任务上，最好的智能体 Harness 平均成功率达到 68.9%；最好的视觉-语言-动作模型（VLA）则只有 35.0%。
+以视觉语言模型（VLM）为大脑的机器人智能体，如今已经在通用操作榜单上领先：截至 2026 年 10 月底，在 RoboDojo 全部 42 项任务上，最好的智能体 Harness 平均成功率达到 68.9%，而最好的视觉-语言-动作模型（VLA）只有 35.0%。
 
 可一到插钥匙、插充电器、把鸡蛋一个个放进蛋托这些精细操作，机器人就犯难了：既要毫米级对准、保持稳定接触，还不能让物体在手里打滑或转动。在 RoboDojo 排行榜上最难的五项任务中，各自最佳方法的平均成功率只有 22.8%，没有一项超过 50%；插钥匙的榜单最佳也只有 32.0%。
 
@@ -226,7 +226,7 @@ Harness² 用测量回答这三个问题。决定训什么时，它逐个阶段�
 📄 论文：https://arxiv.org/abs/2611.41846
 🌐 项目主页：https://galaxygeneralrobotics.github.io/Harness-2/
 
-**作者：** Zekai Li\* Jiayi Yu\*, Jinlu Zhang\*, Leyao Wei\*, Xinze Liu\*, Zekun Qi\*, Yuxuan Wan, Luyang Niu, Sikai Liang, Ruixi Yu, Xuchuan Chen, Zhuo Cao, Dairu Liu, Yintianrun Zhang, YingSheng Zhang, He Wang†, Yizhou Wang†, Li Yi†
+**作者：** Zekai Li\*, Jiayi Yu\*, Jinlu Zhang\*, Leyao Wei\*, Xinze Liu\*, Zekun Qi\*, Yuxuan Wan, Luyang Niu, Sikai Liang, Ruixi Yu, Xuchuan Chen, Zhuo Cao, Dairu Liu, Yintianrun Zhang, YingSheng Zhang, He Wang†, Yizhou Wang†, Li Yi†
 （\* 共同一作，† 通讯作者）
 
 **单位：** 清华大学、北京大学、北京航空航天大学、上海交通大学、南开大学、银河通用（Galbot）
